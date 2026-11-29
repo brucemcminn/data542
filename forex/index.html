@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Euro on FOREX, volatility surface | data542</title>
+  <meta name="description" content="Rotatable 3D surface of Euro exchange-rate volatility across currencies, rebuilt daily from ECB reference rates."/>
+  <link rel="stylesheet" href="../assets/styles.css"/>
+  <link rel="icon" type="image/png" href="../assets/img/logo.png"/>
+  <style>
+    .fx-wrap { max-width: 1120px; margin: 0 auto; }
+    .fx-controls { display: flex; flex-wrap: wrap; gap: 0.9rem 1.6rem; margin: 1.2rem 0 1rem; }
+    .fx-controls label { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted); display: flex; flex-direction: column; gap: 0.35rem; }
+    .fx-controls select { background: var(--bg3); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.45rem 0.6rem; font-family: var(--font-mono); font-size: 0.78rem; min-width: 12rem; }
+    .fx-controls select:hover { border-color: var(--border-hover); }
+    .fx-status { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; color: var(--muted);
+      margin: 0 0 0.7rem; min-height: 1.2em; max-width: none; }
+    .fx-status--bad { color: var(--coral); }
+    #fx-chart { width: 100%; height: min(72vh, 680px); min-height: 440px; border: 1px solid var(--border);
+      border-radius: var(--radius); background: var(--bg2); }
+    .fx-note { font-size: 0.86rem; margin-top: 0.9rem; max-width: 76ch; }
+    .fx-back { font-family: var(--font-mono); font-size: 0.76rem; }
+    .fx-notes { margin: 0.6rem 0 0 1.1rem; max-width: 76ch; color: var(--muted); font-size: 0.86rem; line-height: 1.65; }
+    .fx-notes li { margin-bottom: 0.45rem; }
+    .fx-h3 { font-size: 1.02rem; margin-top: 1.6rem; }
+  </style>
+</head>
+<body>
+<section class="band band--5">
+  <div class="fx-wrap">
+    <p class="fx-back"><a href="../">data542.com</a></p>
+    <h2 style="margin-top:0.8rem">Euro on FOREX: volatility surface</h2>
+    <p style="margin-top:0.6rem">Each row is one currency quoted against the euro. Time runs left to right and height is
+       volatility. Drag to rotate, scroll to zoom. Rates are the European Central Bank daily reference rates,
+       <span id="fx-range">from 1999</span>.</p>
+
+    <div class="fx-controls">
+      <label>Time grain
+        <select id="c-grain">
+          <option value="M" selected>Month</option>
+          <option value="Y">Year</option>
+          <option value="D">Day (about 12 MB)</option>
+        </select>
+      </label>
+      <label>Volatility window
+        <select id="c-win">
+          <option value="5">5 trading days</option>
+          <option value="21" selected>21 trading days</option>
+          <option value="63">63 trading days</option>
+          <option value="126">126 trading days</option>
+          <option value="252">252 trading days</option>
+        </select>
+      </label>
+      <label>Height shows
+        <select id="c-measure">
+          <option value="norm" selected>Relative to the currency's own history</option>
+          <option value="log">Log of annualized volatility</option>
+          <option value="raw">Annualized volatility, %</option>
+        </select>
+      </label>
+      <label>Row order
+        <select id="c-arrange">
+          <option value="region" selected>Geography</option>
+          <option value="bloc">Economic grouping</option>
+          <option value="vol">Average volatility</option>
+          <option value="alpha">Alphabetical</option>
+        </select>
+      </label>
+      <label>Currencies
+        <select id="c-cover">
+          <option value="active" selected>Active, 10+ years of history</option>
+          <option value="all">All, including retired</option>
+        </select>
+      </label>
+    </div>
+
+    <p class="fx-status" id="fx-status" role="status">Loading data.</p>
+    <div id="fx-chart" role="img" aria-label="3D surface of Euro exchange-rate volatility by currency over time"></div>
+
+    <p class="fx-note">Volatility is the sample standard deviation of daily log returns over the chosen window,
+       annualized with 252 trading days. Month and year values are the average of the daily readings in that period,
+       and the most recent month and year are partial. The default height rescales each window length against the full
+       history of all currencies, from the 1st to the 99th percentile of the log values, so a calm currency and a
+       volatile one share one color scale. A window is drawn only when every daily return inside it exists, so gaps in
+       the surface are periods with no data, not periods of zero volatility.</p>
+
+    <h3 class="fx-h3">What shaped this data</h3>
+    <ul class="fx-notes" id="fx-notes"></ul>
+  </div>
+</section>
+
+<script src="plotly.min.js"></script>
+<script src="fx.js"></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Euro on FOREX, volatility surface | data542</title>
+  <meta name="description" content="Rotatable 3D surface of Euro exchange-rate volatility across currencies, from ECB reference rates."/>
+  <link rel="stylesheet" href="../assets/styles.css"/>
+  <link rel="icon" type="image/png" href="../assets/img/logo.png"/>
+  <style>
+    .fx-wrap { max-width: 1120px; margin: 0 auto; }
+    .fx-controls { display: flex; flex-wrap: wrap; gap: 0.9rem 1.6rem; margin: 1.2rem 0 1rem; }
+    .fx-controls label { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted); display: flex; flex-direction: column; gap: 0.35rem; }
+    .fx-controls select { background: var(--bg3); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.45rem 0.6rem; font-family: var(--font-mono); font-size: 0.78rem; min-width: 12rem; }
+    .fx-controls select:hover { border-color: var(--border-hover); }
+    #fx-chart { width: 100%; height: min(72vh, 680px); min-height: 440px; border: 1px solid var(--border);
+      border-radius: var(--radius); background: var(--bg2); }
+    .fx-note { font-size: 0.86rem; margin-top: 0.9rem; max-width: 76ch; }
+    .fx-back { font-family: var(--font-mono); font-size: 0.76rem; }
+  </style>
+</head>
+<body>
+<section class="band band--5">
+  <div class="fx-wrap">
+    <p class="fx-back"><a href="../">data542.com</a></p>
+    <h2 style="margin-top:0.8rem">Euro on FOREX: volatility surface</h2>
+    <p style="margin-top:0.6rem">Each row is one currency quoted against the Euro. Time runs left to right and height is
+       volatility. Drag to rotate, scroll to zoom. Rates come from the European Central Bank daily reference rates,
+       <span id="fx-range">through the latest date in the file</span>.</p>
+
+    <div class="fx-controls">
+      <label>Time grain
+        <select id="c-grain">
+          <option value="D">Day (30-day window)</option>
+          <option value="M">Month</option>
+          <option value="Y">Year</option>
+        </select>
+      </label>
+      <label>Height shows
+        <select id="c-measure">
+          <option value="vol_norm_log">Volatility vs. the currency's own history</option>
+          <option value="vol_raw">Annualized volatility, %</option>
+        </select>
+      </label>
+      <label>Row order
+        <select id="c-arrange">
+          <option value="region">Geography</option>
+          <option value="bloc">Economic grouping</option>
+          <option value="vol">Average volatility</option>
+          <option value="alpha">Alphabetical</option>
+        </select>
+      </label>
+      <label>Currencies
+        <select id="c-cover">
+          <option value="active">Active, 10+ years of history</option>
+          <option value="all">All, including retired</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="fx-chart" role="img" aria-label="3D surface of Euro exchange-rate volatility by currency over time"></div>
+
+    <p class="fx-note">Volatility is the standard deviation of daily log returns, annualized with 252 trading days.
+       The default height rescales each currency against its own full history (z-score of log volatility), so
+       the Turkish lira and the Swiss franc can be read on one scale. Switch to annualized percent to see raw size.
+       Gaps are periods before a currency was published or after it was retired, such as the
+       currencies that joined the euro.</p>
+  </div>
+</section>
+
+<script src="plotly.min.js"></script>
+<script src="fx-data.js"></script>
+<script>
+(function () {
+  var D = window.FXDATA;
+  var NAMES = {ARS:'Argentine peso',AUD:'Australian dollar',BGN:'Bulgarian lev',BRL:'Brazilian real',CAD:'Canadian dollar',
+    CHF:'Swiss franc',CNY:'Chinese yuan',CYP:'Cypriot pound',CZK:'Czech koruna',DKK:'Danish krone',DZD:'Algerian dinar',
+    EEK:'Estonian kroon',GBP:'UK pound',GRD:'Greek drachma',HKD:'Hong Kong dollar',HRK:'Croatian kuna',HUF:'Hungarian forint',
+    IDR:'Indonesian rupiah',ILS:'Israeli shekel',INR:'Indian rupee',ISK:'Icelandic krona',JPY:'Japanese yen',KRW:'Korean won',
+    LTL:'Lithuanian litas',LVL:'Latvian lats',MAD:'Moroccan dirham',MTL:'Maltese lira',MXN:'Mexican peso',MYR:'Malaysian ringgit',
+    NOK:'Norwegian krone',NZD:'New Zealand dollar',PHP:'Philippine peso',PLN:'Polish zloty',RON:'Romanian leu',RUB:'Russian rouble',
+    SEK:'Swedish krona',SGD:'Singapore dollar',SIT:'Slovenian tolar',SKK:'Slovak koruna',THB:'Thai baht',TRY:'Turkish lira',
+    TWD:'Taiwan dollar',USD:'US dollar',ZAR:'South African rand'};
+
+  /* Row groupings. Edit these lists to change how the rows are arranged. */
+  var ARR = {
+    region: [
+      'GBP','CHF','DKK','NOK','SEK','ISK','CZK','PLN','HUF','RON','BGN','HRK','RUB','TRY',
+      'USD','CAD','MXN','BRL','ARS',
+      'ZAR','MAD','DZD','ILS',
+      'INR','CNY','HKD','TWD','KRW','JPY','PHP','THB','MYR','SGD','IDR','AUD','NZD',
+      'CYP','EEK','GRD','LTL','LVL','MTL','SIT','SKK'],
+    bloc: [
+      'CHF','JPY','USD',
+      'GBP','DKK','SEK','ISK',
+      'AUD','CAD','NZD','NOK',
+      'CZK','PLN','HUF','RON','BGN','HRK',
+      'BRL','MXN','RUB','ZAR','TRY','ARS','IDR','INR',
+      'CNY','HKD','TWD','KRW','PHP','THB','MYR','SGD',
+      'ILS','MAD','DZD',
+      'CYP','EEK','GRD','LTL','LVL','MTL','SIT','SKK']
+  };
+
+  var el = function (id) { return document.getElementById(id); };
+  document.getElementById('fx-range').textContent = D.first + ' to ' + D.asof;
+
+  var cur = D.currencies, ci = {};
+  cur.forEach(function (c, i) { ci[c] = i; });
+
+  /* coverage from the day grain */
+  var day = D.grains.D, asof = new Date(D.asof).getTime(), cover = {};
+  cur.forEach(function (c) {
+    var row = day.vol_raw[ci[c]], f = -1, l = -1;
+    for (var j = 0; j < row.length; j++) { if (row[j] !== null) { if (f < 0) f = j; l = j; } }
+    var fd = f < 0 ? null : new Date(day.dates[f]).getTime(), ld = l < 0 ? null : new Date(day.dates[l]).getTime();
+    cover[c] = { active: l >= 0 && (asof - ld) / 864e5 <= 120 && (ld - fd) / 864e5 / 365.25 >= 10 };
+  });
+  var avg = {};
+  cur.forEach(function (c) {
+    var row = day.vol_raw[ci[c]], s = 0, n = 0;
+    row.forEach(function (v) { if (v !== null) { s += v; n++; } });
+    avg[c] = n ? s / n : 0;
+  });
+
+  function order() {
+    var a = el('c-arrange').value, base;
+    if (a === 'alpha') base = cur.slice().sort();
+    else if (a === 'vol') base = cur.slice().sort(function (x, y) { return avg[y] - avg[x]; });
+    else base = ARR[a].filter(function (c) { return c in ci; });
+    cur.forEach(function (c) { if (base.indexOf(c) < 0) base.push(c); });
+    if (el('c-cover').value === 'active') base = base.filter(function (c) { return cover[c].active; });
+    return base;
+  }
+
+  var scale = [[0,'#1c1840'],[0.25,'#3a2a6e'],[0.5,'#a04d4a'],[0.75,'#FF6B35'],[1,'#FFD166']];
+  function draw() {
+    var g = D.grains[el('c-grain').value], meas = el('c-measure').value, ord = order();
+    var z = ord.map(function (c) { return g[meas][ci[c]]; });
+    var ztitle = meas === 'vol_raw' ? 'Volatility, % per year' : 'Volatility, z-score';
+    /* clip the display range to the 0.5th to 99.5th percentile so one outlier does not flatten the rest */
+    var flat = [];
+    z.forEach(function (r) { r.forEach(function (v) { if (v !== null) flat.push(v); }); });
+    flat.sort(function (a, b) { return a - b; });
+    var lo = flat[Math.floor(flat.length * 0.005)], hi = flat[Math.ceil(flat.length * 0.995) - 1];
+    if (meas === 'vol_raw') lo = 0;
+    var trace = { type: 'surface', x: g.dates, y: ord, z: z, colorscale: scale, showscale: true,
+      colorbar: { thickness: 12, len: 0.6, tickfont: { color: '#9b92c0' }, outlinewidth: 0 },
+      cmin: lo, cmax: hi, connectgaps: false, hovertemplate: '%{y}<br>%{x|%b %Y}<br>%{z:.2f}<extra></extra>',
+      lighting: { ambient: 0.8, diffuse: 0.6, roughness: 0.9 } };
+    var axis = function (t, extra) {
+      return Object.assign({ title: { text: t, font: { color: '#9b92c0', size: 11 } }, color: '#9b92c0',
+        gridcolor: '#2e2660', zerolinecolor: '#2e2660', backgroundcolor: '#0e0c20', showbackground: true }, extra || {});
+    };
+    var layout = { paper_bgcolor: '#141230', margin: { l: 0, r: 0, t: 0, b: 0 },
+      font: { family: 'Georgia, serif', color: '#e8e0f0' },
+      scene: { xaxis: axis('', { type: 'date' }),
+               yaxis: axis('', { type: 'category', categoryorder: 'array', categoryarray: ord, tickfont: { size: 9 } }),
+               zaxis: axis(ztitle, { range: [lo, hi] }),
+               aspectratio: { x: 2.2, y: 1.3, z: 0.8 },
+               camera: { eye: { x: 1.5, y: -1.7, z: 0.9 } } } };
+    Plotly.react('fx-chart', [trace], layout, { responsive: true, displaylogo: false });
+  }
+  ['c-grain','c-measure','c-arrange','c-cover'].forEach(function (id) { el(id).addEventListener('change', draw); });
+  draw();
+  window.__fxReady = true;
+})();
+</script>
+</body>
+</html>
