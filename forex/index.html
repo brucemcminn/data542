@@ -34,6 +34,9 @@
       cursor: pointer; transition: color 0.2s, border-color 0.2s; }
     .fx-btn:hover { color: var(--gold); border-color: var(--amber); }
     .fx-btn[hidden] { display: none; }
+    .fx-lookin { display: block; margin-top: 0.3rem; color: var(--amber); }
+    .fx-look { font-size: 0.86rem; max-width: none; margin: 0 0 0.7rem; padding-left: 0.8rem; border-left: 2px solid var(--amber); color: var(--text); }
+    .fx-look[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -105,8 +108,9 @@
 
     <div class="fx-statusrow">
       <p class="fx-status" id="fx-status" role="status">Loading data.</p>
-      <button type="button" class="fx-btn" id="fx-reset" hidden>Show full history</button>
+      <button type="button" class="fx-btn" id="fx-reset" hidden>Clear highlight</button>
     </div>
+    <p class="fx-look" id="fx-look" hidden></p>
     <div id="fx-chart" role="img" aria-label="3D surface of Euro exchange-rate volatility by currency over time"></div>
 
     <h3 class="fx-h3">What to look for</h3>
@@ -117,25 +121,25 @@
           currencies, against about 8% in a typical month. Fourteen of those 25 currencies were above 20%. The
           Brazilian real and the Mexican peso peaked that October near 64% and 58%. These averages leave out pegged and
           retired currencies and Iceland, whose rates were set administratively that autumn.
-          <button type="button" class="fx-btn" data-show='{"grain":"M","win":21,"measure":"norm","arrange":"region","x":["2007-06-01","2010-03-01"]}'>Show it</button></li>
+          <button type="button" class="fx-btn" data-show="crisis2008">Show it</button></li>
       <li><strong>The Swiss franc, January 2015.</strong> The Swiss National Bank dropped its cap on the franc on 15 January 2015.
           The franc's 5-day volatility that day was about 110%, after a 21-day reading under 2% through late 2014.
-          <button type="button" class="fx-btn" data-show='{"grain":"D","win":5,"measure":"norm","arrange":"region","x":["2014-09-01","2015-06-30"]}'>Show it</button></li>
+          <button type="button" class="fx-btn" data-show="chf2015">Show it</button></li>
       <li><strong>Brexit.</strong> After the UK referendum on 23 June 2016, the pound's 5-day volatility reached about 44% on
           24 June. Its 21-day reading peaked near 25% on 29 June, against about 7% through 2014 and 2015.
-          <button type="button" class="fx-btn" data-show='{"grain":"D","win":5,"measure":"norm","arrange":"region","x":["2016-04-01","2016-09-30"]}'>Show it</button></li>
+          <button type="button" class="fx-btn" data-show="brexit">Show it</button></li>
       <li><strong>The spring of 2020.</strong> The average across the same group of currencies peaked near 19% on 3 April 2020.
-          The Norwegian krone reached about 36% that week as oil prices fell.
-          <button type="button" class="fx-btn" data-show='{"grain":"M","win":21,"measure":"norm","arrange":"bloc","x":["2019-10-01","2021-03-01"]}'>Show it</button></li>
+          In April the Mexican peso averaged 31%, the Norwegian krone 28% and the Brazilian real 26%.
+          <button type="button" class="fx-btn" data-show="covid2020">Show it</button></li>
       <li><strong>Emerging markets, Turkey and Russia.</strong> The lira's 21-day volatility reached about 74% on 7 September 2018
           and about 130% on 31 December 2021. The rouble's reached about 102% on 13 January 2015 and about 80% on 28 February
           2022, days before the ECB suspended its rouble rate. The economic grouping puts them beside the other emerging
           currencies for comparison.
-          <button type="button" class="fx-btn" data-show='{"grain":"M","win":21,"measure":"norm","arrange":"bloc","cover":"all"}'>Show it</button></li>
+          <button type="button" class="fx-btn" data-show="emerging">Show it</button></li>
       <li><strong>The flat strips.</strong> The Danish krone's median 21-day volatility is 0.2% because Denmark keeps it
           within a narrow band around the euro. The Bulgarian lev, Estonian kroon and Lithuanian litas were fixed to the euro until
           they joined it. Sorting by average volatility with all currencies shown puts them in a row along the floor.
-          <button type="button" class="fx-btn" data-show='{"grain":"M","win":21,"measure":"norm","arrange":"vol","cover":"all"}'>Show it</button></li>
+          <button type="button" class="fx-btn" data-show="pegged">Show it</button></li>
     </ul>
     <p class="fx-note" id="fx-now"></p>
 
