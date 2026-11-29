@@ -147,6 +147,16 @@
   var SCALE = [[0, '#1c1840'], [0.25, '#3a2a6e'], [0.5, '#a04d4a'], [0.75, '#FF6B35'], [1, '#FFD166']];
   var el = function (id) { return document.getElementById(id); };
   var manifest = null, cache = {}, ci = {}, cov = null, busy = false;
+  var view = { x: null, eye: null };          /* set by the "show it" buttons, cleared by Show full history */
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
+    'November', 'December'];
+
+  function isActive(c) {
+    var last = manifest.latest_rate_date_by_currency[c], span = cov[c];
+    if (!last || !span) return false;
+    var years = (new Date(span.last) - new Date(span.first)) / 864e5 / 365.25;
+    return (new Date(manifest.latest_date) - new Date(last)) / 864e5 <= 120 && years >= 10;
+  }
 
   function setStatus(msg, bad) {
     var s = el('fx-status');
@@ -183,15 +193,7 @@
     else if (a === 'vol') base = cur.slice().sort(function (x, y) { return avg[y] - avg[x]; });
     else base = ARR[a].filter(function (c) { return c in ci; });
     cur.forEach(function (c) { if (base.indexOf(c) < 0) base.push(c); });
-    if (el('c-cover').value === 'active') {
-      var asof = new Date(manifest.latest_date).getTime();
-      base = base.filter(function (c) {
-        var last = manifest.latest_rate_date_by_currency[c], span = cov[c];
-        if (!last || !span) return false;
-        var years = (new Date(span.last) - new Date(span.first)) / 864e5 / 365.25;
-        return (asof - new Date(last).getTime()) / 864e5 <= 120 && years >= 10;
-      });
-    }
+    if (el('c-cover').value === 'active') base = base.filter(isActive);
     return base;
   }
 
@@ -234,13 +236,14 @@
       paper_bgcolor: '#141230', margin: { l: 0, r: 0, t: 0, b: 0 },
       font: { family: 'Georgia, serif', color: '#e8e0f0' },
       scene: {
-        xaxis: axis('', { type: 'date' }),
+        xaxis: axis('', view.x ? { type: 'date', range: view.x } : { type: 'date' }),
         yaxis: axis('', { tickmode: 'array', tickvals: ord.map(function (c, i) { return i; }), ticktext: ord, tickfont: { size: 9 } }),
         zaxis: axis(ztitle, { range: [lo, hi] }),
         aspectratio: { x: 2.2, y: 1.3, z: 0.8 },
-        camera: { eye: { x: 1.5, y: -1.7, z: 0.9 } }
+        camera: { eye: view.eye || { x: 1.5, y: -1.7, z: 0.9 } }
       }
     };
+    el('fx-reset').hidden = !view.x;
     Plotly.react('fx-chart', [trace], layout, { responsive: true, displaylogo: false });
   }
 
@@ -267,20 +270,49 @@
     });
   }
 
+  /* the most and least volatile active currencies in the latest (partial) month, from the monthly table */
+  function nowLine(table) {
+    var last = table.nD - 1, d = new Date(table.dates[last] + 'T00:00:00Z'), rows = [];
+    table.currencies.forEach(function (c, i) {
+      var v = table.grids[1].vol[i * table.nD + last];
+      if (isActive(c) && v === v) rows.push({ c: c, v: v * 100 });
+    });
+    rows.sort(function (a, b) { return b.v - a.v; });
+    var fmt = function (r) { return (NAMES[r.c] || r.c) + ' ' + r.v.toFixed(1) + '%'; };
+    el('fx-now').textContent = 'So far in ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear() +
+      ', the most volatile are ' + rows.slice(0, 3).map(fmt).join(', ') + '. The calmest are ' +
+      rows.slice(-3).reverse().map(fmt).join(', ') + '. Figures are the 21-day volatility, averaged over the month so far.';
+  }
+
+  function applyPreset(btn) {
+    var p = JSON.parse(btn.getAttribute('data-show'));
+    el('c-grain').value = p.grain; el('c-win').value = String(p.win); el('c-measure').value = p.measure;
+    el('c-arrange').value = p.arrange; el('c-cover').value = p.cover || 'active';
+    view.x = p.x || null; view.eye = p.eye || null;
+    refresh();
+    el('fx-chart').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   function start() {
     fetchText(BASE + 'manifest.json').then(function (r) { return r.json(); }).then(function (m) {
       manifest = m;
       m.currencies.forEach(function (c, i) { ci[c] = i; });
       el('fx-range').textContent = m.source_first_date + ' to ' + m.latest_date;
+      var pc = m.normalization['21'].percentiles;
+      el('fx-pct').textContent = pc[0] + 'th to ' + pc[1] + 'th';
       notes();
       /* monthly first because it is small; the other grains load when picked */
-      return loadTable('M').then(function (t) { cov = coverage(t); });
+      return loadTable('M').then(function (t) { cov = coverage(t); nowLine(t); });
     }).then(refresh).catch(function (err) {
       setStatus('The data did not load (' + err.message + '). Reload the page to try again.', true);
     });
     ['c-grain', 'c-win', 'c-measure', 'c-arrange', 'c-cover'].forEach(function (id) {
-      el(id).addEventListener('change', refresh);
+      el(id).addEventListener('change', function () { view.x = null; view.eye = null; refresh(); });
     });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-show]'), function (b) {
+      b.addEventListener('click', function () { applyPreset(b); });
+    });
+    el('fx-reset').addEventListener('click', function () { view.x = null; view.eye = null; refresh(); });
   }
 
   window.__fxStart = start;
