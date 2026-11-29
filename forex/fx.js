@@ -147,9 +147,49 @@
   var SCALE = [[0, '#1c1840'], [0.25, '#3a2a6e'], [0.5, '#a04d4a'], [0.75, '#FF6B35'], [1, '#FFD166']];
   var el = function (id) { return document.getElementById(id); };
   var manifest = null, cache = {}, ci = {}, cov = null, busy = false;
-  var view = { x: null, eye: null };          /* set by the "show it" buttons, cleared by Show full history */
+  var view = { x: null, eye: null, preset: null };          /* set by the "show it" buttons, cleared by Show full history */
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
     'November', 'December'];
+
+  /* each "show it" button names one of these. focus rows get a bright line, marks get a labelled arrow. */
+  var PRESETS = {
+    crisis2008: { grain: 'M', win: 21, measure: 'norm', arrange: 'region', x: ['2007-06-01', '2010-03-01'],
+      focus: ['BRL', 'MXN', 'KRW'],
+      marks: [{ c: 'BRL', d: '2008-10-01', t: 'Brazilian real, Oct 2008: 64%', ay: -45 },
+              { c: 'MXN', d: '2008-10-01', t: 'Mexican peso: 58%', ay: -80 },
+              { c: 'KRW', d: '2008-10-01', t: 'Korean won: 50%', ay: -115 }],
+      look: 'A ridge that rises across most rows at the same time in autumn 2008, with the Brazilian real, Mexican peso and Korean won (bright lines) highest. Before it and after it the surface is lower.' },
+    chf2015: { grain: 'D', win: 5, measure: 'norm', arrange: 'region', x: ['2014-09-01', '2015-06-30'],
+      focus: ['CHF'],
+      marks: [{ c: 'CHF', d: '2015-01-15', t: 'Swiss franc, 15 Jan 2015: 110%' }],
+      look: 'The CHF row (bright line). It sits near the bottom until 15 January 2015, when the 5-day volatility goes from about 0.1% the day before to 110% in a single day.' },
+    brexit: { grain: 'D', win: 5, measure: 'norm', arrange: 'region', x: ['2016-04-01', '2016-09-30'],
+      focus: ['GBP'],
+      marks: [{ c: 'GBP', d: '2016-06-24', t: 'Pound, 24 Jun 2016: 44%' }],
+      look: 'The GBP row (bright line). It rises sharply on 24 June 2016, the day after the referendum. The other rows around it change much less that day.' },
+    covid2020: { grain: 'M', win: 21, measure: 'norm', arrange: 'bloc', x: ['2019-10-01', '2021-03-01'],
+      focus: ['MXN', 'NOK', 'BRL'],
+      marks: [{ c: 'MXN', d: '2020-04-01', t: 'Mexican peso, Apr 2020: 31%', ay: -45 },
+              { c: 'NOK', d: '2020-04-01', t: 'Norwegian krone: 28%', ay: -80 },
+              { c: 'BRL', d: '2020-04-01', t: 'Brazilian real: 26%', ay: -115 }],
+      look: 'A rise across most rows in March and April 2020, then a fall back by early 2021. The Mexican peso, Norwegian krone and Brazilian real (bright lines) are among the highest.' },
+    emerging: { grain: 'M', win: 21, measure: 'norm', arrange: 'bloc', cover: 'all',
+      focus: ['TRY', 'RUB'],
+      marks: [{ c: 'TRY', d: '2018-08-01', t: 'Turkish lira, Aug 2018: 52%' },
+              { c: 'TRY', d: '2021-12-01', t: 'Dec 2021: 79%' },
+              { c: 'RUB', d: '2015-01-01', t: 'Russian rouble, Jan 2015: 76%' }],
+      look: 'The TRY and RUB rows (bright lines). The lira has high months in 2018 and late 2021. The rouble is high in early 2015, and its row ends in March 2022 when the ECB suspended its rate.' },
+    pegged: { grain: 'M', win: 21, measure: 'norm', arrange: 'vol', cover: 'all',
+      focus: ['DKK', 'BGN'],
+      marks: [{ c: 'DKK', d: '2012-01-01', t: 'Danish krone: 0.3%', ay: -45 },
+              { c: 'BGN', d: '2005-01-01', t: 'Bulgarian lev: 0.0%', ay: -45 }],
+      look: 'Rows lying flat along the bottom of the surface (DKK and BGN are the bright lines). These currencies are held at a fixed rate or inside a narrow band around the euro, so their volatility is close to zero. The rows are sorted so the flattest sit together.' }
+  };
+
+  function dateIndex(dates, d) {
+    for (var j = 0; j < dates.length; j++) if (dates[j] >= d) return j;
+    return -1;
+  }
 
   function isActive(c) {
     var last = manifest.latest_rate_date_by_currency[c], span = cov[c];
@@ -220,18 +260,43 @@
       lo = 0; hi = flat.length ? flat[Math.ceil(flat.length * 0.99) - 1] : 1;
       ztitle = 'Annualized volatility, %'; fmt = '%{z:.1f}%';
     }
-    var label = ord.map(function (c) {
-      var t = (NAMES[c] || c) + ' (' + c + ')', row = new Array(table.nD);
-      for (var j = 0; j < table.nD; j++) row[j] = t;
-      return row;
+    var grain = el('c-grain').value, dl = table.dates.map(function (s) {
+      var d = new Date(s + 'T00:00:00Z'), y = d.getUTCFullYear(), m = MONTHS[d.getUTCMonth()].slice(0, 3);
+      return grain === 'Y' ? String(y) : grain === 'M' ? m + ' ' + y : d.getUTCDate() + ' ' + m + ' ' + y;
+    });
+    var tip = ord.map(function (c, i) {
+      var t = (NAMES[c] || c) + ' (' + c + ')', raw = rowFor(table, win, 'raw', ci[c]);
+      return z[i].map(function (v, j) {
+        if (v === null) return '';
+        return t + '<br>' + dl[j] + '<br>Volatility ' + raw[j].toFixed(1) + '%' +
+          (meas === 'norm' ? '<br>Position on scale ' + v.toFixed(2) : '');
+      });
     });
     var trace = {
-      type: 'surface', x: table.dates, y: ord.map(function (c, i) { return i; }), z: z, text: label,
+      type: 'surface', x: table.dates, y: ord.map(function (c, i) { return i; }), z: z, text: tip, hoverinfo: 'text',
       colorscale: SCALE, showscale: true, cmin: lo, cmax: hi, connectgaps: false,
       colorbar: { thickness: 12, len: 0.6, tickfont: { color: '#9b92c0' }, outlinewidth: 0 },
-      hovertemplate: '%{text}<br>%{x}<br>' + fmt + '<extra></extra>',
+      hoverlabel: { bgcolor: '#141230', bordercolor: '#FFB347', font: { color: '#e8e0f0', size: 12 } },
       lighting: { ambient: 0.8, diffuse: 0.6, roughness: 0.9 }
     };
+    var traces = [trace], notes3d = [], P = view.preset, lift = (hi - lo) * 0.012;
+    if (P) trace.opacity = 0.55;
+    if (P) {
+      P.focus.forEach(function (c) {
+        var i = ord.indexOf(c);
+        if (i < 0) return;
+        traces.push({ type: 'scatter3d', mode: 'lines', x: table.dates, y: table.dates.map(function () { return i; }),
+          z: z[i].map(function (v) { return v === null ? null : Math.min(hi - lift * 0.1, Math.max(lo + lift * 0.1, v + lift)); }),
+          line: { color: '#7df9ff', width: 7 }, hoverinfo: 'skip', showlegend: false });
+      });
+      P.marks.forEach(function (m) {
+        var i = ord.indexOf(m.c), j = dateIndex(table.dates, m.d);
+        if (i < 0 || j < 0 || z[i][j] === null) return;
+        notes3d.push({ x: table.dates[j], y: i, z: Math.min(hi - lift * 0.1, Math.max(lo + lift * 0.1, z[i][j] + lift)), text: m.t, showarrow: true, arrowcolor: '#7df9ff',
+          arrowwidth: 1.5, ax: 0, ay: m.ay || -50, font: { color: '#0e0c20', size: 11 }, bgcolor: '#FFD166',
+          bordercolor: '#FFB347', borderpad: 3 });
+      });
+    }
     var layout = {
       paper_bgcolor: '#141230', margin: { l: 0, r: 0, t: 0, b: 0 },
       font: { family: 'Georgia, serif', color: '#e8e0f0' },
@@ -240,11 +305,14 @@
         yaxis: axis('', { tickmode: 'array', tickvals: ord.map(function (c, i) { return i; }), ticktext: ord, tickfont: { size: 9 } }),
         zaxis: axis(ztitle, { range: [lo, hi] }),
         aspectratio: { x: 2.2, y: 1.3, z: 0.8 },
-        camera: { eye: view.eye || { x: 1.5, y: -1.7, z: 0.9 } }
+        camera: { eye: view.eye || { x: 1.5, y: -1.7, z: 0.9 } },
+        annotations: notes3d
       }
     };
-    el('fx-reset').hidden = !view.x;
-    Plotly.react('fx-chart', [trace], layout, { responsive: true, displaylogo: false });
+    el('fx-reset').hidden = !(view.x || view.preset);
+    el('fx-look').hidden = !P;
+    if (P) el('fx-look').textContent = 'What to look for: ' + P.look;
+    Plotly.react('fx-chart', traces, layout, { responsive: true, displaylogo: false });
   }
 
   function refresh() {
@@ -285,10 +353,10 @@
   }
 
   function applyPreset(btn) {
-    var p = JSON.parse(btn.getAttribute('data-show'));
+    var p = PRESETS[btn.getAttribute('data-show')];
     el('c-grain').value = p.grain; el('c-win').value = String(p.win); el('c-measure').value = p.measure;
     el('c-arrange').value = p.arrange; el('c-cover').value = p.cover || 'active';
-    view.x = p.x || null; view.eye = p.eye || null;
+    view.x = p.x || null; view.eye = p.eye || null; view.preset = p;
     refresh();
     el('fx-chart').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -307,12 +375,16 @@
       setStatus('The data did not load (' + err.message + '). Reload the page to try again.', true);
     });
     ['c-grain', 'c-win', 'c-measure', 'c-arrange', 'c-cover'].forEach(function (id) {
-      el(id).addEventListener('change', function () { view.x = null; view.eye = null; refresh(); });
+      el(id).addEventListener('change', function () { view.x = null; view.eye = null; view.preset = null; refresh(); });
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-show]'), function (b) {
+      var sp = document.createElement('span');
+      sp.className = 'fx-lookin';
+      sp.textContent = 'What to look for: ' + PRESETS[b.getAttribute('data-show')].look;
+      b.parentNode.insertBefore(sp, b);
       b.addEventListener('click', function () { applyPreset(b); });
     });
-    el('fx-reset').addEventListener('click', function () { view.x = null; view.eye = null; refresh(); });
+    el('fx-reset').addEventListener('click', function () { view.x = null; view.eye = null; view.preset = null; refresh(); });
   }
 
   window.__fxStart = start;
