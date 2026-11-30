@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Euro on FOREX, volatility surface | data542</title>
-  <meta name="description" content="Rotatable 3D surface of Euro exchange-rate volatility across currencies, rebuilt daily from ECB reference rates."/>
+  <title>Euro on FOREX, volatility map and surface | data542</title>
+  <meta name="description" content="Animated world map and rotatable 3D surface of exchange-rate volatility across currencies since 1999, rebuilt daily from ECB reference rates."/>
   <link rel="stylesheet" href="../assets/styles.css"/>
   <link rel="icon" type="image/png" href="../assets/img/logo.png"/>
   <style>
@@ -37,18 +37,41 @@
     .fx-lookin { display: block; margin-top: 0.3rem; color: var(--amber); }
     .fx-look { font-size: 0.86rem; max-width: none; margin: 0 0 0.7rem; padding-left: 0.8rem; border-left: 2px solid var(--amber); color: var(--text); }
     .fx-look[hidden] { display: none; }
+    .fx-video { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 1rem; border: 1px solid var(--border);
+      border-radius: var(--radius); background: #0b0f14; }
+    .fx-finding { font-size: 0.95rem; max-width: 76ch; margin-top: 0.9rem; padding-left: 0.8rem;
+      border-left: 2px solid var(--amber); color: var(--text); }
   </style>
 </head>
 <body>
 <section class="band band--5">
   <div class="fx-wrap">
     <p class="fx-back"><a href="../">data542.com</a></p>
-    <h2 style="margin-top:0.8rem">Euro on FOREX: volatility surface</h2>
-    <p style="margin-top:0.6rem">Each row is one currency quoted against the euro. Time runs left to right and height is
-       volatility, so peaks are turbulent periods and flat low areas are calm ones. Rates are the European Central Bank
-       daily reference rates, <span id="fx-range">from 1999</span>, rebuilt every morning.</p>
+    <h2 style="margin-top:0.8rem">Euro on FOREX</h2>
 
-    <h3 class="fx-h3">How to use it</h3>
+    <h3 class="fx-h3">Does volatility travel?</h3>
+    <p style="margin-top:0.4rem">Each country on this map is colored by how turbulent its currency was in that month,
+       measured against that currency's own history. The euro's daily moves are removed first, so the color reflects the
+       country's currency by itself. The euro area shows the euro measured against all the other currencies. Countries in
+       lighter gray had no published rate yet, and dark countries are not in the data.</p>
+    <video class="fx-video" controls muted playsinline preload="metadata" poster="fx-volatility-map.jpg"
+           aria-label="Animated world map of monthly exchange-rate volatility by country, 1999 to 2026">
+      <source src="fx-volatility-map.mp4" type="video/mp4"/>
+    </video>
+    <p class="fx-finding">From 2009 on, currencies in the same economic group, such as emerging markets, commodity
+       exporters or safe havens, were turbulent in the same months more often than chance would produce. Currencies on
+       the same continent showed no more clustering than chance.</p>
+    <p class="fx-note">Rates are ECB reference rates. The Chinese yuan, Thai baht, Malaysian ringgit, Mexican peso,
+       Brazilian real and Indian rupee are filled in from the Federal Reserve for the years before the ECB published
+       them. The clustering test shuffled the group labels 200 times and compared each shuffle with the real grouping.</p>
+
+    <h3 class="fx-h3">Volatility surface</h3>
+    <p style="margin-top:0.4rem">Each row is one currency quoted against the euro. Time runs left to right and height is
+       volatility, so peaks are turbulent periods and flat low areas are calm ones. Rates are the European Central Bank
+       daily reference rates, <span id="fx-range">from 1999</span>, rebuilt every morning. The surface keeps the euro's
+       own moves in every row.</p>
+
+    <h3 class="fx-h3">How to use the surface</h3>
     <ul class="fx-list">
       <li><strong>Move around.</strong> Drag to rotate, scroll or pinch to zoom, double-click to reset the angle. Hover over any
           point to see the currency, the date and the value.</li>
