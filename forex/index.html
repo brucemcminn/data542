@@ -43,6 +43,13 @@
     .fx-player-bar { display: flex; align-items: center; gap: 0.9rem; margin-top: 0.55rem; }
     .fx-player-bar .fx-btn { margin-left: 0; min-width: 3.2rem; text-align: left; }
     .fx-seek { flex: 1; accent-color: var(--amber); cursor: pointer; }
+    .fx-help { margin: auto; max-width: 46rem; width: calc(100% - 2rem); max-height: calc(100vh - 3rem); background: var(--bg2); color: var(--text);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem 1.6rem 1.2rem; }
+    .fx-help::backdrop { background: rgba(8, 6, 20, 0.7); }
+    .fx-help h3 { margin-top: 0; }
+    .fx-help .fx-list { margin-top: 0.8rem; }
+    .fx-help-close { float: right; margin-left: 1rem; }
+    .fx-intro-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; }
     .fx-time { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
     .fx-finding { font-size: 0.95rem; max-width: 76ch; margin-top: 0.9rem; padding-left: 0.8rem;
       border-left: 2px solid var(--amber); color: var(--text); }
@@ -55,10 +62,11 @@
     <h2 style="margin-top:0.8rem">Euro on FOREX</h2>
 
     <h3 class="fx-h3">Does volatility travel?</h3>
-    <p style="margin-top:0.4rem">Each country on this map is colored by how turbulent its currency was in that month,
-       measured against that currency's own history. The euro's daily moves are removed first, so the color reflects the
-       country's currency by itself. The euro area shows the euro measured against all the other currencies. Countries in
-       lighter gray had no published rate yet, and dark countries are not in the data.</p>
+    <p style="margin-top:0.4rem">Each country on this map is colored by how turbulent its currency was that month,
+       compared with that currency's own history since 1999. Bright colors mark its most turbulent months and dark
+       colors its calmest. Each currency is measured against all the others together, so a move in the euro alone does
+       not light up the map. The euro area shows the euro measured the same way. Countries in lighter gray had no
+       published rate yet, and dark countries are not in the data. The animation slows down at major events.</p>
     <figure class="fx-player">
       <video class="fx-video" id="fx-map" muted playsinline preload="metadata" poster="fx-volatility-map.jpg"
              aria-label="Animated world map of monthly exchange-rate volatility by country, 1999 to 2026">
@@ -72,42 +80,68 @@
       </div>
     </figure>
     <p class="fx-finding">From 2009 on, currencies in the same economic group, such as emerging markets, commodity
-       exporters or safe havens, were turbulent in the same months more often than chance would produce. Currencies on
-       the same continent showed no more clustering than chance.</p>
+       exporters, or safe havens, were unusually turbulent in the same months more often than chance would produce.
+       Neighbors on the same continent also moved together, and their economic groups explain that. Once the group is
+       accounted for, the continent adds nothing.</p>
     <p class="fx-note">Rates are ECB reference rates. The Chinese yuan, Thai baht, Malaysian ringgit, Mexican peso,
-       Brazilian real and Indian rupee are filled in from the Federal Reserve for the years before the ECB published
-       them. The clustering test shuffled the group labels 200 times and compared each shuffle with the real grouping.</p>
+       Brazilian real, and Indian rupee are filled in from the Federal Reserve for the years before the ECB published
+       them. The test measured each currency against its own history, then compared how much of each month's pattern
+       the real groups explain with 300 random reshufflings of the group labels.</p>
 
     <h3 class="fx-h3">Volatility surface</h3>
-    <p style="margin-top:0.4rem">Each row is one currency quoted against the euro. Time runs left to right and height is
-       volatility, so peaks are turbulent periods and flat low areas are calm ones. Rates are the European Central Bank
-       daily reference rates, <span id="fx-range">from 1999</span>, rebuilt every morning. The surface keeps the euro's
-       own moves in every row.</p>
+    <div class="fx-intro-row">
+      <p style="margin-top:0.4rem">Each row is one currency. Time runs left to right and height is volatility, so ridges
+         are turbulent periods. By default each currency is measured against all the others and compared with its own
+         history, the same as the map. Data <span id="fx-range">from 1999</span>, rebuilt every morning.</p>
+      <button type="button" class="fx-btn" id="fx-help-open">How to use the surface</button>
+    </div>
 
-    <h3 class="fx-h3">How to use the surface</h3>
-    <ul class="fx-list">
-      <li><strong>Move around.</strong> Drag to rotate, scroll or pinch to zoom, double-click to reset the angle. Hover over any
-          point to see the currency, the date and the value.</li>
-      <li><strong>Volatility window.</strong> How many trading days each reading looks back over. 5 days is a week and reacts
-          quickly. 252 days is a year and moves slowly. Start at 21, about a month.</li>
-      <li><strong>Time grain.</strong> Month and Year average the daily readings and load fast. Day shows every trading day and
-          loads a file of about 12 MB.</li>
-      <li><strong>Height shows.</strong> The default rescales volatility to a 0 to 1 scale so calm and wild currencies share one
-          set of colors. Log of volatility and plain annualized percent are there when you want the underlying numbers.</li>
-      <li><strong>Row order.</strong> Geography puts neighbors next to each other. Economic grouping puts safe havens, commodity
-          currencies, central and eastern Europe, emerging markets and Asia together. Average volatility sorts by
-          how rough each currency has been. Watching a ridge run across several neighboring rows tells you something
-          a single currency cannot.</li>
-      <li><strong>Gaps.</strong> A gap means no data: the currency did not exist yet, was retired when its country joined the
-          euro, or had its rate suspended. It does not mean zero volatility.</li>
-    </ul>
+    <dialog class="fx-help" id="fx-help" aria-labelledby="fx-help-title">
+      <button type="button" class="fx-btn fx-help-close" id="fx-help-close">Close</button>
+      <h3 class="fx-h3" id="fx-help-title">How to use the surface</h3>
+      <ul class="fx-list">
+        <li><strong>Move around.</strong> Drag to rotate, scroll or pinch to zoom, and double-click to reset the angle. Hover
+            over any point to see the currency, the date, and the value.</li>
+        <li><strong>Measured against.</strong> All currencies takes the euro's own daily moves out, so each row shows its
+            currency by itself, and adds a row for the euro. The euro shows every currency quoted against the euro, which
+            is how the ECB publishes the rates.</li>
+        <li><strong>Volatility window.</strong> How many trading days each reading looks back over. 5 days is a week and
+            reacts quickly. 252 days is a year and moves slowly. Start at 21, about a month.</li>
+        <li><strong>Time grain.</strong> Month and Year average the daily readings and load fast. Day shows every trading
+            day and loads a file of about 14 MB.</li>
+        <li><strong>Height shows.</strong> Compared with its own history places each reading among that currency's own
+            readings, from its calmest (0) to its most turbulent (1). One scale for all currencies puts every currency on
+            the same 0 to 1 scale, so naturally volatile currencies sit higher. Log of volatility and annualized percent
+            show the underlying numbers.</li>
+        <li><strong>Row order.</strong> Geography puts neighbors next to each other. Economic grouping puts safe havens,
+            commodity currencies, central and eastern Europe, emerging markets, and Asia together. Average volatility
+            sorts by how rough each currency has been. A ridge that runs across several neighboring rows shows something
+            a single currency cannot.</li>
+        <li><strong>Gaps.</strong> A gap means no data: the currency did not exist yet, was retired when its country joined
+            the euro, or had its rate suspended. It does not mean zero volatility.</li>
+      </ul>
+    </dialog>
 
     <div class="fx-controls">
+      <label>Measured against
+        <select id="c-base">
+          <option value="all" selected>All currencies</option>
+          <option value="eur">The euro</option>
+        </select>
+      </label>
+      <label>Height shows
+        <select id="c-measure">
+          <option value="own" selected>Compared with its own history</option>
+          <option value="norm">One scale for all currencies</option>
+          <option value="log">Log of annualized volatility</option>
+          <option value="raw">Annualized volatility, %</option>
+        </select>
+      </label>
       <label>Time grain
         <select id="c-grain">
           <option value="M" selected>Month</option>
           <option value="Y">Year</option>
-          <option value="D">Day (about 12 MB)</option>
+          <option value="D">Day (about 14 MB)</option>
         </select>
       </label>
       <label>Volatility window
@@ -117,13 +151,6 @@
           <option value="63">63 trading days</option>
           <option value="126">126 trading days</option>
           <option value="252">252 trading days</option>
-        </select>
-      </label>
-      <label>Height shows
-        <select id="c-measure">
-          <option value="norm" selected>Relative to the currency's own history</option>
-          <option value="log">Log of annualized volatility</option>
-          <option value="raw">Annualized volatility, %</option>
         </select>
       </label>
       <label>Row order
@@ -147,45 +174,49 @@
       <button type="button" class="fx-btn" id="fx-reset" hidden>Clear highlight</button>
     </div>
     <p class="fx-look" id="fx-look" hidden></p>
-    <div id="fx-chart" role="img" aria-label="3D surface of Euro exchange-rate volatility by currency over time"></div>
+    <div id="fx-chart" role="img" aria-label="3D surface of exchange-rate volatility by currency over time"></div>
 
     <h3 class="fx-h3">What to look for</h3>
     <p style="margin-top:0.4rem">Each of these has a button that sets the controls and zooms to the period. Numbers are
-       annualized volatility from the tables behind the chart.</p>
+       annualized volatility measured against all currencies, except where noted.</p>
     <ul class="fx-list">
-      <li><strong>The 2008 crisis.</strong> In November 2008 the 21-day volatility averaged about 26% across the freely floating
-          currencies, against about 8% in a typical month. Fourteen of those 25 currencies were above 20%. The
-          Brazilian real and the Mexican peso peaked that October near 64% and 58%. These averages leave out pegged and
-          retired currencies and Iceland, whose rates were set administratively that autumn.
+      <li><strong>The 2008 crisis.</strong> In November 2008 the 21-day volatility averaged about 24% across the freely
+          floating currencies, against about 7% in a typical month. Eleven of those 28 currencies were above 20%. The
+          Brazilian real and the Mexican peso were highest that October, near 59% and 53%. These averages leave out
+          pegged and retired currencies, the euro, and Iceland, whose rates were set administratively that autumn.
           <button type="button" class="fx-btn" data-show="crisis2008">Show it</button></li>
-      <li><strong>The Swiss franc, January 2015.</strong> The Swiss National Bank dropped its cap on the franc on 15 January 2015.
-          The franc's 5-day volatility that day was about 110%, after a 21-day reading under 2% through late 2014.
+      <li><strong>The Swiss franc, January 2015.</strong> The Swiss National Bank dropped its cap on the franc on 15 January
+          2015. While the cap held, the franc moved with the euro, and its 5-day volatility the day before was about 4%.
+          On 15 January it was about 103%.
           <button type="button" class="fx-btn" data-show="chf2015">Show it</button></li>
-      <li><strong>Brexit.</strong> After the UK referendum on 23 June 2016, the pound's 5-day volatility reached about 44% on
-          24 June. Its 21-day reading peaked near 25% on 29 June, against about 7% through 2014 and 2015.
+      <li><strong>Brexit.</strong> After the UK referendum on 23 June 2016, the pound's 5-day volatility reached about 48% on
+          24 June. Its 21-day reading peaked near 27% on 14 July, against a median of about 5% through 2014 and 2015.
           <button type="button" class="fx-btn" data-show="brexit">Show it</button></li>
-      <li><strong>The spring of 2020.</strong> The average across the same group of currencies peaked near 19% on 3 April 2020.
-          In April the Mexican peso averaged 31%, the Norwegian krone 28% and the Brazilian real 26%.
+      <li><strong>The spring of 2020.</strong> The average across the same group of currencies peaked near 16% on 3 April
+          2020. In April the Russian rouble averaged 28%, and the Mexican peso and the Norwegian krone 26% each.
           <button type="button" class="fx-btn" data-show="covid2020">Show it</button></li>
-      <li><strong>Emerging markets, Turkey and Russia.</strong> The lira's 21-day volatility reached about 74% on 7 September 2018
-          and about 130% on 31 December 2021. The rouble's reached about 102% on 13 January 2015 and about 80% on 28 February
-          2022, days before the ECB suspended its rouble rate. The economic grouping puts them beside the other emerging
-          currencies for comparison.
+      <li><strong>Emerging markets, Turkey and Russia.</strong> The lira's 21-day volatility reached about 74% on 7 September
+          2018 and about 130% on 31 December 2021. The rouble's reached about 98% on 13 January 2015 and about 80% on
+          28 February 2022, days before the ECB suspended its rouble rate. The economic grouping puts them beside the
+          other emerging currencies for comparison.
           <button type="button" class="fx-btn" data-show="emerging">Show it</button></li>
-      <li><strong>The flat strips.</strong> The Danish krone's median 21-day volatility is 0.2% because Denmark keeps it
-          within a narrow band around the euro. The Bulgarian lev, Estonian kroon and Lithuanian litas were fixed to the euro until
-          they joined it. Sorting by average volatility with all currencies shown puts them in a row along the floor.
+      <li><strong>The flat strips.</strong> Measured against the euro, the Danish krone's median 21-day volatility is 0.2%,
+          because Denmark keeps it within a narrow band around the euro. The Bulgarian lev, Estonian kroon, and Lithuanian
+          litas were fixed to the euro until they joined it. Measured against all currencies, these rows move with the
+          euro instead, at about 4%.
           <button type="button" class="fx-btn" data-show="pegged">Show it</button></li>
     </ul>
     <p class="fx-note" id="fx-now"></p>
 
     <h3 class="fx-h3">How the numbers are made</h3>
     <p class="fx-note" style="margin-top:0.4rem">Volatility is the sample standard deviation of daily log returns over the
-       chosen window, annualized with 252 trading days. Month and year values are the average of the daily readings
-       in that period, and the most recent month and year are partial. The default height is set on a 0 to 1 scale for
-       each window length, from the <span id="fx-pct">5th to 99th</span> percentile of the log values across all
-       currencies, with pegged currencies and readings at the 0.1 percent floor left out when the scale is set. Values
-       beyond the scale are drawn at its edge. A window is drawn only when every daily return inside it exists.</p>
+       chosen window, annualized with 252 trading days. Measured against all currencies, the median move of the floating
+       currencies against the euro is taken out of each day's returns first. That median stands for the euro's own move,
+       and it is drawn as the euro's row. Month and year values are the average of the daily readings in that period, and
+       the most recent month and year are partial. Compared with its own history is the share of that currency's readings,
+       at the same window and grain, that were calmer. The shared scale runs from the <span id="fx-pct">5th to 99th</span>
+       percentile of the log values across all currencies for each window length, and values beyond it are drawn at its
+       edge. A window is drawn only when every daily return inside it exists.</p>
 
     <h3 class="fx-h3">What shaped this data</h3>
     <ul class="fx-list" id="fx-notes"></ul>
@@ -196,6 +227,12 @@
 (function () {
   var v = document.getElementById('fx-map'), btn = document.getElementById('fx-play'),
       seek = document.getElementById('fx-seek'), time = document.getElementById('fx-time');
+  var dlg = document.getElementById('fx-help');
+  if (dlg && dlg.showModal) {
+    document.getElementById('fx-help-open').addEventListener('click', function () { dlg.showModal(); });
+    document.getElementById('fx-help-close').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  }
   if (!v) return;
   function fmt(t) { t = Math.max(0, Math.round(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
   function show() {
