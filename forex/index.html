@@ -37,8 +37,13 @@
     .fx-lookin { display: block; margin-top: 0.3rem; color: var(--amber); }
     .fx-look { font-size: 0.86rem; max-width: none; margin: 0 0 0.7rem; padding-left: 0.8rem; border-left: 2px solid var(--amber); color: var(--text); }
     .fx-look[hidden] { display: none; }
-    .fx-video { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 1rem; border: 1px solid var(--border);
-      border-radius: var(--radius); background: #0b0f14; }
+    .fx-player { margin: 1rem 0 0; }
+    .fx-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border);
+      border-radius: var(--radius); background: #0b0f14; cursor: pointer; }
+    .fx-player-bar { display: flex; align-items: center; gap: 0.9rem; margin-top: 0.55rem; }
+    .fx-player-bar .fx-btn { margin-left: 0; min-width: 3.2rem; text-align: left; }
+    .fx-seek { flex: 1; accent-color: var(--amber); cursor: pointer; }
+    .fx-time { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
     .fx-finding { font-size: 0.95rem; max-width: 76ch; margin-top: 0.9rem; padding-left: 0.8rem;
       border-left: 2px solid var(--amber); color: var(--text); }
   </style>
@@ -54,10 +59,18 @@
        measured against that currency's own history. The euro's daily moves are removed first, so the color reflects the
        country's currency by itself. The euro area shows the euro measured against all the other currencies. Countries in
        lighter gray had no published rate yet, and dark countries are not in the data.</p>
-    <video class="fx-video" controls muted playsinline preload="metadata" poster="fx-volatility-map.jpg"
-           aria-label="Animated world map of monthly exchange-rate volatility by country, 1999 to 2026">
-      <source src="fx-volatility-map.mp4" type="video/mp4"/>
-    </video>
+    <figure class="fx-player">
+      <video class="fx-video" id="fx-map" muted playsinline preload="metadata" poster="fx-volatility-map.jpg"
+             aria-label="Animated world map of monthly exchange-rate volatility by country, 1999 to 2026">
+        <source src="fx-volatility-map.mp4" type="video/mp4"/>
+      </video>
+      <div class="fx-player-bar">
+        <button type="button" class="fx-btn" id="fx-play">Play</button>
+        <input type="range" class="fx-seek" id="fx-seek" min="0" max="1000" step="1" value="0"
+               aria-label="Position in the animation"/>
+        <span class="fx-time" id="fx-time">0:00 / 1:28</span>
+      </div>
+    </figure>
     <p class="fx-finding">From 2009 on, currencies in the same economic group, such as emerging markets, commodity
        exporters or safe havens, were turbulent in the same months more often than chance would produce. Currencies on
        the same continent showed no more clustering than chance.</p>
@@ -179,6 +192,25 @@
   </div>
 </section>
 
+<script>
+(function () {
+  var v = document.getElementById('fx-map'), btn = document.getElementById('fx-play'),
+      seek = document.getElementById('fx-seek'), time = document.getElementById('fx-time');
+  if (!v) return;
+  function fmt(t) { t = Math.max(0, Math.round(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+  function show() {
+    var d = v.duration || 0;
+    if (d) seek.value = Math.round(1000 * v.currentTime / d);
+    time.textContent = fmt(v.currentTime) + ' / ' + fmt(d);
+    btn.textContent = v.paused ? (v.ended ? 'Replay' : 'Play') : 'Pause';
+  }
+  function toggle() { if (v.paused) v.play(); else v.pause(); }
+  btn.addEventListener('click', toggle);
+  v.addEventListener('click', toggle);
+  seek.addEventListener('input', function () { if (v.duration) v.currentTime = v.duration * seek.value / 1000; });
+  ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'seeked'].forEach(function (e) { v.addEventListener(e, show); });
+})();
+</script>
 <script src="plotly.min.js"></script>
 <script src="fx.js"></script>
 </body>
