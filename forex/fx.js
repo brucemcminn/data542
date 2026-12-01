@@ -6,8 +6,8 @@
   var BASE = 'https://d3cvgm8x8vl6fr.cloudfront.net/fx/';
   /* all: each currency against all the others (euro leg removed). eur: each currency against the euro. */
   var FILES = {
-    all: { D: 'fx_relvol_daily.csv', M: 'fx_relvol_monthly.csv', Y: 'fx_relvol_yearly.csv' },
-    eur: { D: 'fx_vol_daily.csv', M: 'fx_vol_monthly.csv', Y: 'fx_vol_yearly.csv' }
+    all: { D: 'fx_relvol_daily.csv', W: 'fx_relvol_weekly.csv', M: 'fx_relvol_monthly.csv', Y: 'fx_relvol_yearly.csv' },
+    eur: { D: 'fx_vol_daily.csv', W: 'fx_vol_weekly.csv', M: 'fx_vol_monthly.csv', Y: 'fx_vol_yearly.csv' }
   };
   var WIN_INDEX = { 5: 0, 21: 1, 63: 2, 126: 3, 252: 4 };
 
@@ -275,10 +275,11 @@
       lo = 0; hi = flat.length ? flat[Math.ceil(flat.length * 0.99) - 1] : 1;
       ztitle = 'Annualized volatility, %'; fmt = '%{z:.1f}%';
     }
-    var grain = el('c-grain').value, unit = grain === 'Y' ? 'years' : grain === 'M' ? 'months' : 'days';
+    var grain = el('c-grain').value, unit = grain === 'Y' ? 'years' : grain === 'M' ? 'months' : grain === 'W' ? 'weeks' : 'days';
     var dl = table.dates.map(function (s) {
       var d = new Date(s + 'T00:00:00Z'), y = d.getUTCFullYear(), m = MONTHS[d.getUTCMonth()].slice(0, 3);
-      return grain === 'Y' ? String(y) : grain === 'M' ? m + ' ' + y : d.getUTCDate() + ' ' + m + ' ' + y;
+      return grain === 'Y' ? String(y) : grain === 'M' ? m + ' ' + y :
+        (grain === 'W' ? 'Week of ' : '') + d.getUTCDate() + ' ' + m + ' ' + y;
     });
     var tip = ord.map(function (c, i) {
       var t = (NAMES[c] || c) + ' (' + c + ')', raw = rowFor(table, win, 'raw', table.ci[c]);
@@ -340,7 +341,8 @@
       el('c-measure').value = 'norm';
     }
     busy = true;
-    setStatus(grain === 'D' ? 'Loading daily data, about 14 MB. This can take a few seconds.' : 'Loading data.');
+    setStatus(grain === 'D' ? 'Loading daily data, about 14 MB. This can take a few seconds.' :
+      grain === 'W' ? 'Loading weekly data, about 4 MB.' : 'Loading data.');
     loadTable(base, grain).then(function (table) {
       draw(table);
       setStatus('Data through ' + manifest.latest_date + '. Rebuilt every morning from the ECB reference rates.');

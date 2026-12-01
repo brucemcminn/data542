@@ -68,11 +68,10 @@
       <p class="lead"><strong>I build data pipelines and the reporting on top of them for a
          university business intelligence team.</strong> This site is a personal data architecture
          project: the same kind of work, done end to end on AWS with data I collect myself. Every
-         decision, from ingestion to the published report, is one I made and can explain. Two
-         pipelines run in production, a Tempest weather station and a daily equities scanner. A
-         third project, twenty years of Euro exchange-rate volatility, is earlier analysis work in
-         Python from 2022. The notebook is posted here. Future projects planned on the same
-         foundation are listed as well.</p>
+         decision, from ingestion to the published report, is one I made and can explain. Three
+         pipelines run in production: a Tempest weather station, a daily equities scanner, and daily
+         Euro exchange-rate volatility. Future projects planned on the same foundation are listed as
+         well.</p>
 
       <nav class="links">
         <a href="https://www.linkedin.com/in/bruce-mcminn/" target="_blank" rel="noopener">LinkedIn</a>
@@ -99,8 +98,9 @@
          than Lambda allows, so it runs as a Fargate container. EventBridge schedules both, and
          Power BI reads the results through CloudFront.</p>
 
-      <p>Two pipelines run on the platform today, the weather station and the equities scanner.
-         The roadmap below lists the projects planned next and how each one differs from these two.</p>
+      <p>Three pipelines run on the platform today: the weather station, the equities scanner, and
+         the exchange rates. The roadmap below lists the projects planned next and how each one
+         differs from these.</p>
 
       <figure class="diagram">
         <img src="data542-current-architecture.svg" data-zoom
@@ -165,18 +165,18 @@
 <!-- ═════ BAND 5 · EURO ON FOREX ═════ -->
 <section class="band band--5">
   <div class="band-inner">
-    <div class="gutter"><b>Notebook</b>euro-forex</div>
+    <div class="gutter"><b>Live</b>fx/</div>
     <div class="project">
       <div class="stack">
         <h3>Euro on FOREX</h3>
-        <p>An early exploratory notebook: twenty years of Euro exchange rate volatility across forty
-           currencies, geopolitical events mapped against market movement, and an animated annual
-           volatility world map. It predates the platform; a rebuild on it is on the roadmap
-           below.</p>
-        <a class="go" href="assets/notebooks/euro-forex/" target="_blank" rel="noopener">View the notebook</a>
+        <p>Does exchange-rate volatility travel from country to country? Daily ECB rates for about
+           forty currencies since 1999, rebuilt every morning and shown as an animated world map and
+           a rotatable 3D surface. It began as a
+           <a href="assets/notebooks/euro-forex/" target="_blank" rel="noopener">2022 notebook</a>.</p>
+        <a class="go" href="forex/">Open the project</a>
       </div>
       <figure class="shot">
-        <img src="assets/img/forex-thumb.png" alt="Euro on FOREX annual volatility world map"
+        <img src="assets/img/fx-map-thumb.jpg" alt="World map of exchange-rate volatility by country, November 2008"
              loading="lazy"/>
       </figure>
     </div>
@@ -199,18 +199,7 @@
                computing sunset azimuth against horizon profiles derived from USGS elevation data,
                to rank, for any date, which site offers the latest visible sunset and the
                longest civil twilight. Its heavy computation runs once, offline; the report reads a
-               static result table, a deliberately different shape from the two scheduled pipelines.</p>
-          </div>
-        </div>
-
-        <div class="road-item">
-          <div class="status status--planned">Planned</div>
-          <div>
-            <h3>FOREX modernization</h3>
-            <p>The exploratory notebook rebuilt on the platform. The notebook's dataset ends in 2020;
-               the rebuild pulls rates from the source that publishes them daily, and adds a
-               currency-pair selector, multiple timescales, and a three-dimensional volatility
-               visualization across twenty pairs.</p>
+               static result table, a deliberately different shape from the scheduled pipelines.</p>
           </div>
         </div>
 
@@ -232,7 +221,7 @@
           <div>
             <h3>Shared data catalog</h3>
             <p>A Glue Data Catalog and a common folder layout across all projects, so any project's
-               data can be found and queried the same way. With only two pipelines running, the
+               data can be found and queried the same way. With only three pipelines running, the
                design would be guesswork. The work starts once the Sunset project's requirements
                are clear.</p>
           </div>
