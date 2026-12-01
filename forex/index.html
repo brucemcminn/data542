@@ -107,7 +107,7 @@
             is how the ECB publishes the rates.</li>
         <li><strong>Volatility window.</strong> How many trading days each reading looks back over. 5 days is a week and
             reacts quickly. 252 days is a year and moves slowly. Start at 21, about a month.</li>
-        <li><strong>Time grain.</strong> Month and Year average the daily readings and load fast. Day shows every trading
+        <li><strong>Time grain.</strong> Week, Month, and Year average the daily readings. Day shows every trading
             day and loads a file of about 14 MB.</li>
         <li><strong>Height shows.</strong> Compared with its own history places each reading among that currency's own
             readings, from its calmest (0) to its most turbulent (1). One scale for all currencies puts every currency on
@@ -141,6 +141,7 @@
         <select id="c-grain">
           <option value="M" selected>Month</option>
           <option value="Y">Year</option>
+          <option value="W">Week (about 4 MB)</option>
           <option value="D">Day (about 14 MB)</option>
         </select>
       </label>
