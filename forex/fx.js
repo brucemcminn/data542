@@ -206,6 +206,12 @@
     return (new Date(manifest.latest_date) - new Date(last)) / 864e5 <= 120 && years >= 10;
   }
 
+  /* '2026-11-30' -> '30 November 2026' */
+  function longDate(iso) {
+    var d = new Date(iso.slice(0, 10) + 'T00:00:00Z');
+    return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  }
+
   function setStatus(msg, bad) {
     var s = el('fx-status');
     s.textContent = msg;
@@ -345,13 +351,16 @@
       grain === 'W' ? 'Loading weekly data, about 4 MB.' : 'Loading data.');
     loadTable(base, grain).then(function (table) {
       draw(table);
-      setStatus('Data through ' + manifest.latest_date + '. Rebuilt every morning from the ECB reference rates.');
+      var built = manifest.generated_at ? new Date(manifest.generated_at) : null;
+      setStatus('ECB rates through ' + longDate(manifest.latest_date) + (built ? ', updated ' + built.getDate() + ' ' +
+        MONTHS[built.getMonth()] + ' ' + built.getFullYear() : '') + '.');
     }).catch(function (err) {
       setStatus('The data did not load (' + err.message + '). Reload the page to try again.', true);
     }).then(function () { busy = false; });
   }
 
-  /* the most and least volatile active currencies in the latest (partial) month, from the monthly table */
+  /* the most and least volatile active currencies in the latest month, from the monthly table.
+     the month is complete once the viewer's calendar has moved past it. */
   function nowLine(table) {
     var last = table.nD - 1, d = new Date(table.dates[last] + 'T00:00:00Z'), rows = [];
     table.currencies.forEach(function (c, i) {
@@ -360,10 +369,14 @@
     });
     rows.sort(function (a, b) { return b.v - a.v; });
     var fmt = function (r) { return (NAMES[r.c] || r.c) + ' ' + r.v.toFixed(1) + '%'; };
-    el('fx-now').textContent = 'So far in ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear() +
-      ', the most volatile are ' + rows.slice(0, 3).map(fmt).join(', ') + '. The calmest are ' +
-      rows.slice(-3).reverse().map(fmt).join(', ') + '. Figures are the 21-day volatility measured against all ' +
-      'currencies, averaged over the month so far.';
+    var list = function (a) { a = a.map(fmt); return a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1]; };
+    var now = new Date(), done = now.getFullYear() * 12 + now.getMonth() > d.getUTCFullYear() * 12 + d.getUTCMonth();
+    var month = MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+    el('fx-now').textContent = (done ? 'In ' + month + ', the most volatile currencies were ' :
+      'So far in ' + month + ', the most volatile currencies are ') + list(rows.slice(0, 3)) +
+      (done ? '. The calmest were ' : '. The calmest are ') + list(rows.slice(-3).reverse()) +
+      '. Figures are the 21-day volatility measured against all currencies, averaged over ' +
+      (done ? 'the month.' : 'the month so far.');
   }
 
   function applyPreset(btn) {
@@ -379,7 +392,6 @@
   function start() {
     fetchText(BASE + 'manifest.json').then(function (r) { return r.json(); }).then(function (m) {
       manifest = m;
-      el('fx-range').textContent = m.source_first_date + ' to ' + m.latest_date;
       var pc = m.normalization['21'].percentiles;
       el('fx-pct').textContent = pc[0] + 'th to ' + pc[1] + 'th';
       /* monthly first because it is small; the other grains load when picked */

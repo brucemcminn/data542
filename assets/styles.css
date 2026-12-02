@@ -122,6 +122,8 @@ h1, h2, h3 { font-weight: bold; line-height: 1.2; text-wrap: balance; }
 
 h2 { font-size: clamp(1.5rem, 3vw, 1.95rem); color: var(--gold); }
 h3 { font-size: clamp(1.2rem, 2.3vw, 1.45rem); color: var(--gold); }
+h3 a { color: inherit; }
+h3 a:hover { color: var(--amber); }
 
 p { max-width: 64ch; color: var(--muted); }
 p strong { color: var(--text); font-weight: normal; }
@@ -263,6 +265,7 @@ h1 {
 @media (max-width: 840px) {
   .band-inner { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
   .gutter b { display: inline; margin-right: 0.6rem; }
+  .gutter:empty { display: none; }
 }
 
 /* narrow - project image stacks under the text */

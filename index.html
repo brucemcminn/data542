@@ -19,7 +19,7 @@
 <!-- ═════ BAND 1 · BELLINGHAM BAY, AT DUSK ═════ -->
 <section class="band band--1">
   <div class="band-inner">
-    <div class="gutter"><b>data542.com</b>bellingham, wa</div>
+    <div class="gutter"></div>
     <div class="stack">
 
       <div class="mast-id">
@@ -85,15 +85,10 @@
 <!-- ═════ BAND 2 · THE PLATFORM ═════ -->
 <section class="band band--2">
   <div class="band-inner">
-    <div class="gutter"><b>Platform</b>aws us-west-2</div>
+    <div class="gutter"></div>
     <div class="stack">
 
       <h2>The platform</h2>
-      <p>Each project keeps its data in S3 under its own prefix, with IAM roles scoped to that
-         data. EventBridge schedules every job. Short jobs run on Lambda, and the equities scan
-         runs on Fargate. A failed run changes nothing, and the next scheduled run recovers on its
-         own. Power BI reports and the pages on this site read the results through
-         CloudFront.</p>
 
       <figure class="diagram">
         <img src="data542-current-architecture.svg?v=20261201" data-zoom
@@ -101,6 +96,11 @@
              loading="lazy"/>
       </figure>
 
+      <p>Each project keeps its data in S3 under its own prefix, with IAM roles scoped to that
+         data. EventBridge schedules every job. Short jobs run on Lambda, and the equities scan
+         runs on Fargate. A failed run changes nothing, and the next scheduled run recovers on its
+         own. Power BI reports and the pages on this site read the results through
+         CloudFront.</p>
 
       <a class="go" href="architecture.html">Architecture decisions, in full</a>
 
@@ -108,13 +108,34 @@
   </div>
 </section>
 
-<!-- ═════ BAND 3 · WEATHERFLOW ═════ -->
+<!-- ═════ BAND 3 · EURO ON FOREX ═════ -->
 <section class="band band--3">
   <div class="band-inner">
-    <div class="gutter"><b>Live</b>historic_data/</div>
+    <div class="gutter"></div>
     <div class="project">
       <div class="stack">
-        <h3>WeatherFlow Live Dashboard</h3>
+        <h3><a href="forex/">Euro on FOREX</a></h3>
+        <p>Does exchange-rate volatility travel from country to country? Daily ECB rates for about
+           forty currencies since 1999, rebuilt every morning and shown as an animated world map and
+           a rotatable 3D surface.</p>
+        <a class="go" href="forex/">Open the project</a>
+      </div>
+      <figure class="shot">
+        <img src="assets/img/fx-map-thumb.jpg" alt="World map of exchange-rate volatility by country, November 2008"
+             loading="lazy"/>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ BAND 4 · WEATHERFLOW ═════ -->
+<section class="band band--4">
+  <div class="band-inner">
+    <div class="gutter"></div>
+    <div class="project project--flip">
+      <div class="stack">
+        <h3><a href="https://app.fabric.microsoft.com/view?r=eyJrIjoiM2NlMWNhZGQtOWRiYS00ZGYwLTg3ZWEtZWNmZjdmNDEzMzdmIiwidCI6ImI1ZDQ3ZjJkLWU5M2UtNDNkOC1hNWVhLTEyZDAyM2RiOGNkYSJ9"
+               target="_blank" rel="noopener">WeatherFlow Live Dashboard</a></h3>
         <p>Raw observations from the WeatherFlow API are stored exactly as received, so every
            later step can be replayed from the source. A cleaning pass repairs structural defects
            at the station's native 1-minute resolution. <strong>Power BI reads only a 5-minute
@@ -131,13 +152,14 @@
   </div>
 </section>
 
-<!-- ═════ BAND 4 · SWING TRADER ═════ -->
-<section class="band band--4">
+<!-- ═════ BAND 5 · SWING TRADER ═════ -->
+<section class="band band--5">
   <div class="band-inner">
-    <div class="gutter"><b>Live</b>swing_trader/</div>
-    <div class="project project--flip">
+    <div class="gutter"></div>
+    <div class="project">
       <div class="stack">
-        <h3>Swing Trader</h3>
+        <h3><a href="https://app.fabric.microsoft.com/view?r=eyJrIjoiNzk1MDYxOTEtODU3NC00NzkwLTlhMzktYjk4NTI5NTRjNzI0IiwidCI6ImI1ZDQ3ZjJkLWU5M2UtNDNkOC1hNWVhLTEyZDAyM2RiOGNkYSJ9"
+               target="_blank" rel="noopener">Swing Trader</a></h3>
         <p>A daily scan of high-volatility NASDAQ equities using ATR, RSI, Supertrend, and volume
            rules, appended to a growing scan history. The list of symbols rebuilds weekly, and the
            scan runs each weekday after market close. It runs as a Fargate container because it
@@ -153,31 +175,10 @@
   </div>
 </section>
 
-<!-- ═════ BAND 5 · EURO ON FOREX ═════ -->
-<section class="band band--5">
-  <div class="band-inner">
-    <div class="gutter"><b>Live</b>fx/</div>
-    <div class="project">
-      <div class="stack">
-        <h3>Euro on FOREX</h3>
-        <p>Does exchange-rate volatility travel from country to country? Daily ECB rates for about
-           forty currencies since 1999, rebuilt every morning and shown as an animated world map and
-           a rotatable 3D surface. It began as a
-           <a href="assets/notebooks/euro-forex/" target="_blank" rel="noopener">2022 notebook</a>.</p>
-        <a class="go" href="forex/">Open the project</a>
-      </div>
-      <figure class="shot">
-        <img src="assets/img/fx-map-thumb.jpg" alt="World map of exchange-rate volatility by country, November 2008"
-             loading="lazy"/>
-      </figure>
-    </div>
-  </div>
-</section>
-
 <!-- ═════ BAND 6 · ARTIST POINT · ALPENGLOW ═════ -->
 <section class="band band--6">
   <div class="band-inner">
-    <div class="gutter"><b>Roadmap</b>what's next on the platform</div>
+    <div class="gutter"></div>
     <div class="stack">
       <h2>What's coming</h2>
       <div class="roadmap">
@@ -222,7 +223,7 @@
 <!-- ═════ BAND 7 · COLOPHON ═════ -->
 <footer class="band band--7">
   <div class="band-inner">
-    <div class="gutter"><b>Contact</b>bellingham, wa</div>
+    <div class="gutter"></div>
     <div class="stack">
 
       <div class="elevation">
