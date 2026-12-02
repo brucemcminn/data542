@@ -34,7 +34,6 @@
       cursor: pointer; transition: color 0.2s, border-color 0.2s; }
     .fx-btn:hover { color: var(--gold); border-color: var(--amber); }
     .fx-btn[hidden] { display: none; }
-    .fx-lookin { display: block; margin-top: 0.3rem; color: var(--amber); }
     .fx-look { font-size: 0.86rem; max-width: none; margin: 0 0 0.7rem; padding-left: 0.8rem; border-left: 2px solid var(--amber); color: var(--text); }
     .fx-look[hidden] { display: none; }
     .fx-player { margin: 1rem 0 0; }
@@ -62,11 +61,11 @@
     <h2 style="margin-top:0.8rem">Euro on FOREX</h2>
 
     <h3 class="fx-h3">Does volatility travel?</h3>
-    <p style="margin-top:0.4rem">Each country on this map is colored by how turbulent its currency was that month,
-       compared with that currency's own history since 1999. Bright colors mark its most turbulent months and dark
-       colors its calmest. Each currency is measured against all the others together, so a move in the euro alone does
-       not light up the map. The euro area shows the euro measured the same way. Countries in lighter gray had no
-       published rate yet, and dark countries are not in the data. The animation slows down at major events.</p>
+    <p style="margin-top:0.4rem">Each country is colored by how turbulent its currency was that month compared with
+       its own history since 1999, from dark for its calmest months to bright for its most turbulent. Each currency is
+       measured against all the others together, so a move in the euro alone does not light up the map. Countries in
+       lighter gray had no published rate yet, and dark countries are not in the data. The animation slows down at major
+       events.</p>
     <figure class="fx-player">
       <video class="fx-video" id="fx-map" muted playsinline preload="metadata" poster="fx-volatility-map.jpg"
              aria-label="Animated world map of monthly exchange-rate volatility by country, 1999 to 2026">
@@ -81,18 +80,16 @@
     </figure>
     <p class="fx-finding">From 2009 on, currencies in the same economic group, such as emerging markets, commodity
        exporters, or safe havens, were unusually turbulent in the same months more often than chance would produce.
-       Neighbors on the same continent also moved together, and their economic groups explain that. Once the group is
-       accounted for, the continent adds nothing.</p>
+       Neighbors on the same continent also moved together, and their economic groups explain that.</p>
     <p class="fx-note">Rates are ECB reference rates. The Chinese yuan, Thai baht, Malaysian ringgit, Mexican peso,
        Brazilian real, and Indian rupee are filled in from the Federal Reserve for the years before the ECB published
-       them. The test measured each currency against its own history, then compared how much of each month's pattern
-       the real groups explain with 300 random reshufflings of the group labels.</p>
+       them. The test compared how much of each month's pattern the real groups explain with 300 random reshufflings of
+       the group labels.</p>
 
     <h3 class="fx-h3">Volatility surface</h3>
     <div class="fx-intro-row">
       <p style="margin-top:0.4rem">Each row is one currency. Time runs left to right and height is volatility, so ridges
-         are turbulent periods. By default each currency is measured against all the others and compared with its own
-         history, the same as the map. Data <span id="fx-range">from 1999</span>, rebuilt every morning.</p>
+         are turbulent periods. The default settings match the map. Data <span id="fx-range">from 1999</span>.</p>
       <button type="button" class="fx-btn" id="fx-help-open">How to use the surface</button>
     </div>
 
@@ -100,25 +97,20 @@
       <button type="button" class="fx-btn fx-help-close" id="fx-help-close">Close</button>
       <h3 class="fx-h3" id="fx-help-title">How to use the surface</h3>
       <ul class="fx-list">
-        <li><strong>Move around.</strong> Drag to rotate, scroll or pinch to zoom, and double-click to reset the angle. Hover
-            over any point to see the currency, the date, and the value.</li>
-        <li><strong>Measured against.</strong> All currencies takes the euro's own daily moves out, so each row shows its
-            currency by itself, and adds a row for the euro. The euro shows every currency quoted against the euro, which
-            is how the ECB publishes the rates.</li>
-        <li><strong>Volatility window.</strong> How many trading days each reading looks back over. 5 days is a week and
-            reacts quickly. 252 days is a year and moves slowly. Start at 21, about a month.</li>
-        <li><strong>Time grain.</strong> Week, Month, and Year average the daily readings. Day shows every trading
-            day and loads a file of about 14 MB.</li>
-        <li><strong>Height shows.</strong> Compared with its own history places each reading among that currency's own
-            readings, from its calmest (0) to its most turbulent (1). One scale for all currencies puts every currency on
-            the same 0 to 1 scale, so naturally volatile currencies sit higher. Log of volatility and annualized percent
-            show the underlying numbers.</li>
-        <li><strong>Row order.</strong> Geography puts neighbors next to each other. Economic grouping puts safe havens,
-            commodity currencies, central and eastern Europe, emerging markets, and Asia together. Average volatility
-            sorts by how rough each currency has been. A ridge that runs across several neighboring rows shows something
-            a single currency cannot.</li>
-        <li><strong>Gaps.</strong> A gap means no data: the currency did not exist yet, was retired when its country joined
-            the euro, or had its rate suspended. It does not mean zero volatility.</li>
+        <li><strong>Move around.</strong> Drag to rotate, scroll or pinch to zoom, and double-click to reset. Hover over a
+            point to see the currency, date, and value.</li>
+        <li><strong>Measured against.</strong> All currencies removes the euro's own daily moves and adds a row for the
+            euro. The euro shows each currency quoted against the euro, the way the ECB publishes the rates.</li>
+        <li><strong>Volatility window.</strong> How many trading days each reading looks back over, from 5 (a week) to 252
+            (a year). 21 is about a month.</li>
+        <li><strong>Time grain.</strong> Week, Month, and Year average the daily readings. Day shows every trading day.</li>
+        <li><strong>Height shows.</strong> Compared with its own history runs from that currency's calmest reading (0) to
+            its most turbulent (1). One scale for all currencies puts every currency on the same 0 to 1 scale, so naturally
+            volatile currencies sit higher. The last two options show the underlying numbers.</li>
+        <li><strong>Row order.</strong> Geography puts neighbors together. Economic grouping puts safe havens, commodity
+            currencies, central and eastern Europe, emerging markets, and Asia together.</li>
+        <li><strong>Gaps.</strong> A gap means no data: the currency did not exist yet, joined the euro, or had its rate
+            suspended.</li>
       </ul>
     </dialog>
 
@@ -178,49 +170,54 @@
     <div id="fx-chart" role="img" aria-label="3D surface of exchange-rate volatility by currency over time"></div>
 
     <h3 class="fx-h3">What to look for</h3>
-    <p style="margin-top:0.4rem">Each of these has a button that sets the controls and zooms to the period. Numbers are
-       annualized volatility measured against all currencies, except where noted.</p>
+    <p style="margin-top:0.4rem">Each button sets the controls and zooms to the period. Figures are annualized volatility
+       measured against all currencies unless noted.</p>
     <ul class="fx-list">
-      <li><strong>The 2008 crisis.</strong> In November 2008 the 21-day volatility averaged about 24% across the freely
-          floating currencies, against about 7% in a typical month. Eleven of those 28 currencies were above 20%. The
-          Brazilian real and the Mexican peso were highest that October, near 59% and 53%. These averages leave out
-          pegged and retired currencies, the euro, and Iceland, whose rates were set administratively that autumn.
+      <li><strong>The 2008 crisis.</strong> In November 2008 the 21-day volatility of the floating currencies averaged
+          about 24%, against about 7% in a typical month. The Brazilian real and Mexican peso peaked that October, near 59%
+          and 53%.
           <button type="button" class="fx-btn" data-show="crisis2008">Show it</button></li>
       <li><strong>The Swiss franc, January 2015.</strong> The Swiss National Bank dropped its cap on the franc on 15 January
-          2015. While the cap held, the franc moved with the euro, and its 5-day volatility the day before was about 4%.
-          On 15 January it was about 103%.
+          2015. The franc's 5-day volatility went from about 4% the day before to about 103%.
           <button type="button" class="fx-btn" data-show="chf2015">Show it</button></li>
-      <li><strong>Brexit.</strong> After the UK referendum on 23 June 2016, the pound's 5-day volatility reached about 48% on
-          24 June. Its 21-day reading peaked near 27% on 14 July, against a median of about 5% through 2014 and 2015.
+      <li><strong>Brexit.</strong> The pound's 5-day volatility reached about 48% the day after the 23 June 2016 referendum.
+          Its 21-day reading peaked near 27% on 14 July, against about 5% in 2014 and 2015.
           <button type="button" class="fx-btn" data-show="brexit">Show it</button></li>
-      <li><strong>The spring of 2020.</strong> The average across the same group of currencies peaked near 16% on 3 April
-          2020. In April the Russian rouble averaged 28%, and the Mexican peso and the Norwegian krone 26% each.
+      <li><strong>The spring of 2020.</strong> The floating-currency average peaked near 16% on 3 April 2020. That April the
+          Russian rouble averaged 28%, and the Mexican peso and Norwegian krone 26%.
           <button type="button" class="fx-btn" data-show="covid2020">Show it</button></li>
-      <li><strong>Emerging markets, Turkey and Russia.</strong> The lira's 21-day volatility reached about 74% on 7 September
-          2018 and about 130% on 31 December 2021. The rouble's reached about 98% on 13 January 2015 and about 80% on
-          28 February 2022, days before the ECB suspended its rouble rate. The economic grouping puts them beside the
-          other emerging currencies for comparison.
+      <li><strong>Turkey and Russia.</strong> The lira's 21-day volatility reached about 74% in September 2018 and about 130%
+          at the end of 2021. The rouble's reached about 98% in January 2015 and about 80% in late February 2022, days
+          before the ECB suspended its rate.
           <button type="button" class="fx-btn" data-show="emerging">Show it</button></li>
-      <li><strong>The flat strips.</strong> Measured against the euro, the Danish krone's median 21-day volatility is 0.2%,
-          because Denmark keeps it within a narrow band around the euro. The Bulgarian lev, Estonian kroon, and Lithuanian
-          litas were fixed to the euro until they joined it. Measured against all currencies, these rows move with the
-          euro instead, at about 4%.
+      <li><strong>The flat strips.</strong> Measured against the euro, the Danish krone barely moves, because Denmark holds
+          it in a narrow band around the euro. The Bulgarian lev, Estonian kroon, and Lithuanian litas were fixed to the
+          euro until they joined it. Measured against all currencies, these rows move with the euro, at about 4%.
           <button type="button" class="fx-btn" data-show="pegged">Show it</button></li>
     </ul>
     <p class="fx-note" id="fx-now"></p>
 
     <h3 class="fx-h3">How the numbers are made</h3>
-    <p class="fx-note" style="margin-top:0.4rem">Volatility is the sample standard deviation of daily log returns over the
-       chosen window, annualized with 252 trading days. Measured against all currencies, the median move of the floating
-       currencies against the euro is taken out of each day's returns first. That median stands for the euro's own move,
-       and it is drawn as the euro's row. Month and year values are the average of the daily readings in that period, and
-       the most recent month and year are partial. Compared with its own history is the share of that currency's readings,
-       at the same window and grain, that were calmer. The shared scale runs from the <span id="fx-pct">5th to 99th</span>
-       percentile of the log values across all currencies for each window length, and values beyond it are drawn at its
-       edge. A window is drawn only when every daily return inside it exists.</p>
+    <p class="fx-note" style="margin-top:0.4rem">Volatility is the standard deviation of daily log returns over the window,
+       annualized with 252 trading days. Measured against all currencies, each day's median move of the floating
+       currencies against the euro is removed first. That median is the euro's own move, and it is drawn as the euro's
+       row. Week, month, and year values average the daily readings, and the latest period is partial. Compared with its
+       own history is the share of that currency's readings, at the same window and grain, that were calmer. The shared
+       scale runs from the <span id="fx-pct">5th to 99th</span> percentile of log volatility, and values beyond it are
+       drawn at its edge. A window is drawn only when every daily return in it exists.</p>
 
     <h3 class="fx-h3">What shaped this data</h3>
-    <ul class="fx-list" id="fx-notes"></ul>
+    <ul class="fx-list">
+      <li>The Romanian leu and Turkish lira were redenominated in 2005. The older rates are rescaled and joined to the new
+          currencies.</li>
+      <li>Iceland's krona rates from 6 October to 9 December 2008 were set administratively, and the ECB published no krona
+          rate from 10 December 2008 to 31 January 2018.</li>
+      <li>The ECB suspended its rouble rate after 1 March 2022.</li>
+      <li>A country's own currency ends when it joins the euro. Greece is blank before 2001 because the ECB did not publish
+          a drachma rate.</li>
+      <li>The two sources for the six back-filled currencies fix their rates at different times of day, so daily moves
+          across the join are less precise.</li>
+    </ul>
   </div>
 </section>
 

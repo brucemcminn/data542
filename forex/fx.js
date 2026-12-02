@@ -351,15 +351,6 @@
     }).then(function () { busy = false; });
   }
 
-  function notes() {
-    var ul = el('fx-notes');
-    manifest.notes.concat(manifest.relative ? manifest.relative.notes : []).forEach(function (t) {
-      var li = document.createElement('li');
-      li.textContent = t;
-      ul.appendChild(li);
-    });
-  }
-
   /* the most and least volatile active currencies in the latest (partial) month, from the monthly table */
   function nowLine(table) {
     var last = table.nD - 1, d = new Date(table.dates[last] + 'T00:00:00Z'), rows = [];
@@ -391,7 +382,6 @@
       el('fx-range').textContent = m.source_first_date + ' to ' + m.latest_date;
       var pc = m.normalization['21'].percentiles;
       el('fx-pct').textContent = pc[0] + 'th to ' + pc[1] + 'th';
-      notes();
       /* monthly first because it is small; the other grains load when picked */
       return loadTable(m.relative ? 'all' : 'eur', 'M').then(function (t) { nowLine(t); });
     }).then(refresh).catch(function (err) {
@@ -401,10 +391,6 @@
       el(id).addEventListener('change', function () { view.x = null; view.eye = null; view.preset = null; refresh(); });
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-show]'), function (b) {
-      var sp = document.createElement('span');
-      sp.className = 'fx-lookin';
-      sp.textContent = 'What to look for: ' + PRESETS[b.getAttribute('data-show')].look;
-      b.parentNode.insertBefore(sp, b);
       b.addEventListener('click', function () { applyPreset(b); });
     });
     el('fx-reset').addEventListener('click', function () { view.x = null; view.eye = null; view.preset = null; refresh(); });
