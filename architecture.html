@@ -49,7 +49,7 @@
   <p class="lead">Every project on this site runs on a shared AWS foundation. Scheduled jobs pull data from outside sources, land it in Amazon S3, and refine it in stages, and Amazon CloudFront serves the results to Power BI reports and pages on this site. EventBridge handles all scheduling. Each project keeps its data under its own S3 prefix, with IAM roles scoped to that data. Three pipelines run in production: a weather station feed live since early 2025, a daily equities scanner, and daily Euro exchange-rate volatility.</p>
 
   <figure>
-    <img src="data542-current-architecture.svg?v=20261201" data-zoom alt="Current architecture: Tempest weather, Swing Trader, and Euro FX pipelines feeding S3, served through CloudFront to Power BI and data542.com/forex.">
+    <img src="data542-current-architecture.svg?v=20261201b" data-zoom alt="Current architecture: Tempest weather, Swing Trader, and Euro FX pipelines feeding S3, served through CloudFront to Power BI and data542.com/forex.">
     <figcaption>Current architecture: the three production pipelines on the shared foundation.</figcaption>
   </figure>
 
