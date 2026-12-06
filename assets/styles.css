@@ -67,7 +67,7 @@ a:hover { color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* ── BAND SYSTEM ── */
-.band { padding: clamp(2.4rem, 5.5vw, 4.5rem) clamp(1.1rem, 5vw, 3rem); }
+.band { padding: clamp(2rem, 4.5vw, 3.5rem) clamp(1.1rem, 5vw, 3rem); }
 
 .band--1 { background: var(--b1); }
 .band--2 { background: var(--b2); border-top: 1px solid var(--h2); }
@@ -190,6 +190,10 @@ h1 {
   background: var(--bg2);
 }
 .diagram img { min-width: 720px; width: 100%; }
+/* the zoom hint sits inside the diagram's bottom margin instead of adding a row under it */
+.diagram { position: relative; }
+.diagram .zoom-hint { position: absolute; left: 3.4%; bottom: 0.55rem; margin: 0; }
+p.wide { max-width: none; }
 
 /* ── PULL QUOTE - the one lifted block on the page ── */
 .pull {

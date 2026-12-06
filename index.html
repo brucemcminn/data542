@@ -91,12 +91,12 @@
       <h2>The platform</h2>
 
       <figure class="diagram">
-        <img src="data542-current-architecture.svg?v=20261201" data-zoom
+        <img src="data542-current-architecture.svg?v=20261201b" data-zoom
              alt="data542 platform architecture: Tempest weather, market data, and ECB exchange rates flow through Lambda and Fargate into S3, then out via CloudFront to Power BI and data542.com/forex"
              loading="lazy"/>
       </figure>
 
-      <p>Each project keeps its data in S3 under its own prefix, with IAM roles scoped to that
+      <p class="wide">Each project keeps its data in S3 under its own prefix, with IAM roles scoped to that
          data. EventBridge schedules every job. Short jobs run on Lambda, and the equities scan
          runs on Fargate. A failed run changes nothing, and the next scheduled run recovers on its
          own. Power BI reports and the pages on this site read the results through
