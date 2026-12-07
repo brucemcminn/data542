@@ -65,8 +65,8 @@
   <line x1="250" y1="435" x2="326" y2="435" stroke="#3a3270" stroke-dasharray="3 3" marker-end="url(#arrGhost)"/>
   <line x1="550" y1="435" x2="616" y2="435" stroke="#3a3270" stroke-dasharray="3 3" marker-end="url(#arrGhost)"/>
 
-  <!-- ============ LANE 4 · EURO FX (LIVE) ============ -->
-  <text x="40" y="515" fill="#9b92c0" font-size="10.5" letter-spacing="1.5" font-weight="bold">EURO FX</text>
+  <!-- ============ LANE 4 · CURRENCY VOLATILITY (LIVE) ============ -->
+  <text x="40" y="515" fill="#9b92c0" font-size="10.5" letter-spacing="1.5" font-weight="bold">CURRENCY VOLATILITY</text>
   <text x="286" y="515" fill="#FFD166" font-size="10.5" letter-spacing="1.5" font-weight="bold">LIVE</text>
 
   <rect x="40" y="535" width="210" height="60" rx="10" fill="#141230" stroke="#2e2660"/>
