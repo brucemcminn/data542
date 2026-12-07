@@ -43,45 +43,39 @@
   <p class="back"><a href="./">data542.com</a></p>
 
   <h1>Platform Architecture
-    <span class="sub">data542.com · a shared data foundation</span>
+    <span class="sub">A shared data foundation on AWS</span>
   </h1>
 
-  <p class="lead">Every project on this site runs on a shared AWS foundation. Scheduled jobs pull data from outside sources, land it in Amazon S3, and refine it in stages, and Amazon CloudFront serves the results to Power BI reports and pages on this site. EventBridge handles all scheduling. Each project keeps its data under its own S3 prefix, with IAM roles scoped to that data. Three pipelines run in production: a weather station feed live since early 2025, a daily equities scanner, and daily Euro exchange-rate volatility.</p>
+  <p class="lead">Every project on this site runs on a shared AWS foundation. Jobs scheduled by EventBridge pull data from outside sources, land it in Amazon S3, and refine it in stages. Amazon CloudFront serves the results to Power BI reports and pages on this site. Each project keeps its data under its own S3 prefix, with IAM roles scoped to that data.</p>
 
   <figure>
     <img src="data542-current-architecture.svg?v=20261201b" data-zoom alt="Current architecture: Tempest weather, Swing Trader, and Euro FX pipelines feeding S3, served through CloudFront to Power BI and data542.com/forex.">
-    <figcaption>Current architecture: the three production pipelines on the shared foundation.</figcaption>
+    <figcaption>Current architecture: the production pipelines on the shared foundation.</figcaption>
   </figure>
 
   <h2>The Lake Pattern</h2>
 
-  <p>The projects share one lake design, a medallion architecture, and the Tempest weather pipeline uses all of it. Raw observations from the WeatherFlow API land in the bronze layer exactly as received, so every later step can be replayed from the source. A cleaning pass repairs structural defects and produces the silver layer at the station's native 1-minute resolution. A 5-minute materialized view forms the gold layer, the only layer Power BI reads: about 272,000 rows instead of millions.</p>
+  <p>The projects share one lake design, a medallion architecture, and the Tempest weather pipeline, live since early 2025, uses all of it. Raw observations from the WeatherFlow API land in the bronze layer exactly as received, so every later step can be replayed from the source. A cleaning pass repairs structural defects and produces the silver layer at the station's native 1-minute resolution. A 5-minute materialized view forms the gold layer, the only layer Power BI reads: a few hundred thousand rows instead of millions.</p>
 
-  <p>The other two pipelines use thinner layers. The equities scanner appends to a scan history that is both the record and the reporting source, and it is small enough to read directly. The FX job stores each day's raw ECB file and builds its published tables from it.</p>
+  <p>The equities and FX pipelines use thinner layers. The equities scanner appends to a scan history that is both the record and the reporting source, and it is small enough to read directly. The FX job stores each day's raw ECB file and builds its published tables from it.</p>
 
-  <p>One correction sits outside the pattern. A failed wind sensor produced a month of bad readings, and the fix went into the reporting layer, nulling only the affected fields for that month. The raw record stayed intact and the published data was fixed the same day. The fix is documented and can move into the lake later.</p>
+  <p>One correction was made in the reporting layer instead of the lake. A failed wind sensor produced a month of bad readings, and the report nulls only the affected fields for that month. The raw record stayed intact, the published data was fixed the same day, and the fix is documented so it can move into the lake later.</p>
 
   <h2>Architecture Decisions</h2>
 
-  <h3>Compute is matched to the workload.</h3>
+  <h3>Compute</h3>
   <p>The weather jobs run in seconds to minutes and the FX build in about a minute, so they run on Lambda, with nothing to manage and billing by the millisecond. The equities scanner covers hundreds of symbols and can exceed Lambda's 15-minute limit, so it runs as a Fargate task.</p>
 
-  <h3>A failed run changes nothing.</h3>
+  <h3>Failed runs</h3>
   <p>The weather and equities jobs read a small control file recording where the last successful run ended, fetch forward from there, and update the control file only after everything lands. The FX job rebuilds every table from the ECB's full history each morning, because each new day changes every currency's rank against its own history, and it publishes only after the new tables pass their checks. In both cases the next scheduled run recovers without a manual backfill.</p>
 
-  <h3>Time is converted with explicit offsets.</h3>
+  <h3>Time zones</h3>
   <p>Power BI's built-in local-time conversion uses the timezone of the machine that runs the query, so it is right on a desktop in Bellingham and wrong when the service refreshes elsewhere. Timestamps are converted from UTC with explicit, rule-based offsets, so the report gives the same results wherever it runs.</p>
 
-  <h3>The shared data catalog is deferred.</h3>
-  <p>A Glue Data Catalog and a common folder layout would let any project's data be found and queried the same way, for example with SQL through Athena. With three pipelines running, the design would be guesswork and would likely need rework. It starts once the Sunset project's requirements are clear.</p>
+  <h3>Shared data catalog</h3>
+  <p>A Glue Data Catalog and a common folder layout would let any project's data be found and queried the same way, for example with SQL through Athena. It is deferred because a catalog designed around today's pipelines would likely need rework. It starts once the Sunset project's requirements are clear.</p>
 
   <h2>Roadmap</h2>
-
-  <p class="roadmap-item"><span class="label live">Live: Tempest Weather.</span> The full medallion pipeline, live since early 2025, with a public Power BI report.</p>
-
-  <p class="roadmap-item"><span class="label live">Live: Swing Trader.</span> A daily scan of high-volatility NASDAQ equities each weekday after market close, with a public Power BI report.</p>
-
-  <p class="roadmap-item"><span class="label live">Live: Euro on FOREX.</span> Daily ECB rates for about forty currencies since 1999, with an animated world map and a 3D surface at <a href="forex/">data542.com/forex</a>.</p>
 
   <p class="roadmap-item"><span class="label">Next: Best Washington Sunset.</span> A one-time terrain analysis that ranks west-facing viewpoints around Puget Sound by the latest visible sunset and the longest civil twilight for any date. It runs once, offline, and the report reads a static result table.</p>
 
@@ -91,7 +85,7 @@
 
   <figure>
     <img src="data542-target-architecture.svg?v=20261201" data-zoom alt="Target architecture: all five projects as lanes feeding the shared lake, with live and planned routes and a planned Glue Data Catalog spanning the bucket.">
-    <figcaption>Target architecture: the full estate, with planned routes shown alongside what runs today.</figcaption>
+    <figcaption>Target architecture: all five projects, with planned routes shown alongside what runs today.</figcaption>
   </figure>
 
 </div>

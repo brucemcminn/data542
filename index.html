@@ -6,7 +6,7 @@
   <title>data542 | Bruce McMinn</title>
   <meta name="description" content="Bruce McMinn, data architecture and engineering near Bellingham, WA. A shared AWS platform running a weather pipeline, a daily equities scanner, and daily exchange-rate volatility."/>
   <meta property="og:title" content="data542 | Bruce McMinn"/>
-  <meta property="og:description" content="Every project on this site runs on a shared AWS platform. Three production pipelines run on it today."/>
+  <meta property="og:description" content="A data platform on AWS running a weather pipeline, a daily equities scanner, and daily exchange-rate volatility."/>
   <meta property="og:type" content="website"/>
   <meta property="og:url" content="https://data542.com/"/>
   <meta property="og:image" content="https://data542.com/assets/img/logo.png"/>
@@ -65,12 +65,11 @@
         </div>
       </div>
 
-      <p class="lead"><strong>I build data pipelines and the reporting on top of them for a
-         university business intelligence team.</strong> This site is a personal data architecture
-         project: the same kind of work, done end to end on AWS. Every decision, from ingestion to
-         the published report, is one I made and can explain. Three pipelines run in production: a
-         Tempest weather station, a daily equities scanner, and daily Euro exchange-rate
-         volatility.</p>
+      <p class="lead"><strong>This site shows a data platform I designed and run on AWS.</strong>
+         Scheduled jobs collect weather readings from a Tempest station in Bellingham, scan US
+         equities each trading day, and track daily exchange-rate volatility across the currencies
+         the ECB publishes. Each one is linked below, and the architecture page shows how the
+         platform fits together and what is planned next.</p>
 
       <nav class="links">
         <a href="https://www.linkedin.com/in/bruce-mcminn/" target="_blank" rel="noopener">LinkedIn</a>
@@ -96,13 +95,10 @@
              loading="lazy"/>
       </figure>
 
-      <p class="wide">Each project keeps its data in S3 under its own prefix, with IAM roles scoped to that
-         data. EventBridge schedules every job. Short jobs run on Lambda, and the equities scan
-         runs on Fargate. A failed run changes nothing, and the next scheduled run recovers on its
-         own. Power BI reports and the pages on this site read the results through
-         CloudFront.</p>
+      <p class="wide">Scheduled jobs on Lambda and Fargate land each project's data in S3. Power BI
+         reports and the pages on this site read the results through CloudFront.</p>
 
-      <a class="go" href="architecture.html">Architecture decisions, in full</a>
+      <a class="go" href="architecture.html">Read the architecture decisions</a>
 
     </div>
   </div>
@@ -135,17 +131,16 @@
     <div class="project project--flip">
       <div class="stack">
         <h3><a href="https://app.fabric.microsoft.com/view?r=eyJrIjoiM2NlMWNhZGQtOWRiYS00ZGYwLTg3ZWEtZWNmZjdmNDEzMzdmIiwidCI6ImI1ZDQ3ZjJkLWU5M2UtNDNkOC1hNWVhLTEyZDAyM2RiOGNkYSJ9"
-               target="_blank" rel="noopener">WeatherFlow Live Dashboard</a></h3>
-        <p>Raw observations from the WeatherFlow API are stored exactly as received, so every
-           later step can be replayed from the source. A cleaning pass repairs structural defects
-           at the station's native 1-minute resolution. <strong>Power BI reads only a 5-minute
-           materialized view: about 272,000 rows instead of millions</strong>, cheap to cache and
-           fast to refresh.</p>
+               target="_blank" rel="noopener">Tempest Weather Dashboard</a></h3>
+        <p>This report puts a Tempest station in the forest near Bellingham next to NOAA's
+           readings from Bellingham Airport. Pick any date to see temperature, wind, and rain by
+           hour at both sites, or look up the station's hottest, coldest, windiest, and wettest
+           days.</p>
         <a class="go" href="https://app.fabric.microsoft.com/view?r=eyJrIjoiM2NlMWNhZGQtOWRiYS00ZGYwLTg3ZWEtZWNmZjdmNDEzMzdmIiwidCI6ImI1ZDQ3ZjJkLWU5M2UtNDNkOC1hNWVhLTEyZDAyM2RiOGNkYSJ9"
-           target="_blank" rel="noopener">View the live report</a>
+           target="_blank" rel="noopener">View the report</a>
       </div>
       <figure class="shot">
-        <img src="assets/img/weather-thumb.png" alt="WeatherFlow Live Dashboard in Power BI"
+        <img src="assets/img/weather-thumb.png" alt="Tempest Weather Dashboard in Power BI"
              loading="lazy"/>
       </figure>
     </div>
@@ -160,15 +155,15 @@
       <div class="stack">
         <h3><a href="https://app.fabric.microsoft.com/view?r=eyJrIjoiNzk1MDYxOTEtODU3NC00NzkwLTlhMzktYjk4NTI5NTRjNzI0IiwidCI6ImI1ZDQ3ZjJkLWU5M2UtNDNkOC1hNWVhLTEyZDAyM2RiOGNkYSJ9"
                target="_blank" rel="noopener">Swing Trader</a></h3>
-        <p>A daily scan of high-volatility NASDAQ equities using ATR, RSI, Supertrend, and volume
-           rules, appended to a growing scan history. The list of symbols rebuilds weekly, and the
-           scan runs each weekday after market close. It runs as a Fargate container because it
-           covers hundreds of symbols and can exceed Lambda's 15-minute limit.</p>
+        <p>Each Saturday a job ranks NASDAQ stocks by average true range and keeps the 500 most
+           volatile. Each weekday after the close, a second job scans those 500 with RSI,
+           Supertrend, and volume rules. The report lists the few that qualify as long setups,
+           with each one's RSI and distance from its Supertrend line.</p>
         <a class="go" href="https://app.fabric.microsoft.com/view?r=eyJrIjoiNzk1MDYxOTEtODU3NC00NzkwLTlhMzktYjk4NTI5NTRjNzI0IiwidCI6ImI1ZDQ3ZjJkLWU5M2UtNDNkOC1hNWVhLTEyZDAyM2RiOGNkYSJ9"
            target="_blank" rel="noopener">View the scan</a>
       </div>
       <figure class="shot">
-        <img src="assets/img/swingtrader-thumb.png" alt="Swing Trader nightly scan in Power BI"
+        <img src="assets/img/swingtrader-thumb.png" alt="Swing Trader daily scan in Power BI"
              loading="lazy"/>
       </figure>
     </div>
@@ -187,10 +182,9 @@
           <div class="status status--next">Next</div>
           <div>
             <h3>Best Washington Sunset</h3>
-            <p>A one-time terrain analysis that ranks west-facing viewpoints around Puget Sound by
-               the latest visible sunset and the longest civil twilight for any date, using horizon
-               profiles from USGS elevation data. The heavy computation runs once, offline, and the
-               report reads a static result table.</p>
+            <p>Where around Puget Sound does the sun set latest on a given date? This project
+               ranks west-facing viewpoints by the latest visible sunset and the longest civil
+               twilight, using the actual terrain on each viewpoint's horizon.</p>
           </div>
         </div>
 
@@ -198,20 +192,9 @@
           <div class="status status--exploring">Exploring</div>
           <div>
             <h3>Marine Telemetry</h3>
-            <p>An NMEA 2000 gateway capturing engine and instrument data (fuel flow, heading,
-               position) on the water. The data is collected on the boat in sessions and uploaded
-               to the lake afterward. First targets are fuel efficiency by speed and the effect of
-               current, from heading compared with position.</p>
-          </div>
-        </div>
-
-        <div class="road-item">
-          <div class="status status--deferred">Deferred</div>
-          <div>
-            <h3>Shared data catalog</h3>
-            <p>A Glue Data Catalog and a common folder layout, so any project's data can be found
-               and queried the same way. With three pipelines running, the design would be
-               guesswork, so it waits for the Sunset project's requirements.</p>
+            <p>Engine and instrument data captured from the NMEA 2000 network on my boat. The
+               first goal is a fuel curve that shows efficiency at each speed and how much current
+               changes it.</p>
           </div>
         </div>
 
