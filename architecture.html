@@ -59,8 +59,6 @@
 
   <p>The equities and FX pipelines use thinner layers. The equities scanner appends to a scan history that is both the record and the reporting source, and it is small enough to read directly. The FX job stores each day's raw ECB file and builds its published tables from it.</p>
 
-  <p>One correction was made in the reporting layer instead of the lake. A failed wind sensor produced a month of bad readings, and the report nulls only the affected fields for that month. The raw record stayed intact, the published data was fixed the same day, and the fix is documented so it can move into the lake later.</p>
-
   <h2>Architecture Decisions</h2>
 
   <h3>Compute</h3>
@@ -71,6 +69,9 @@
 
   <h3>Time zones</h3>
   <p>Power BI's built-in local-time conversion uses the timezone of the machine that runs the query, so it is right on a desktop in Bellingham and wrong when the service refreshes elsewhere. Timestamps are converted from UTC with explicit, rule-based offsets, so the report gives the same results wherever it runs.</p>
+
+  <h3>Where transformations run</h3>
+  <p>Matthew Roche's maxim for Power BI is that data should be transformed as far upstream as possible, and as far downstream as necessary. The pipelines do the cleaning and aggregation in the lake, and the reports stay thin. One fix sits downstream. A failed wind sensor produced a month of bad readings, and the report nulls only the affected fields for that month, which corrected the published data the same day. The raw record is intact, and the fix is documented so it can move into the lake later.</p>
 
   <h3>Shared data catalog</h3>
   <p>A Glue Data Catalog and a common folder layout would let any project's data be found and queried the same way, for example with SQL through Athena. It is deferred because a catalog designed around today's pipelines would likely need rework. It starts once the Sunset project's requirements are clear.</p>
