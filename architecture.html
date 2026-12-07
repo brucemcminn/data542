@@ -49,7 +49,7 @@
   <p class="lead">Every project on this site runs on a shared AWS foundation. Jobs scheduled by EventBridge pull data from outside sources, land it in Amazon S3, and refine it in stages. Amazon CloudFront serves the results to Power BI reports and pages on this site. Each project keeps its data under its own S3 prefix, with IAM roles scoped to that data.</p>
 
   <figure>
-    <img src="data542-current-architecture.svg?v=20261201b" data-zoom alt="Current architecture: Tempest weather, Swing Trader, and Euro FX pipelines feeding S3, served through CloudFront to Power BI and data542.com/forex.">
+    <img src="data542-current-architecture.svg?v=20261207" data-zoom alt="Current architecture: Tempest weather, Swing Trader, and currency volatility pipelines feeding S3, served through CloudFront to Power BI and data542.com/forex.">
     <figcaption>Current architecture: the production pipelines on the shared foundation.</figcaption>
   </figure>
 
@@ -85,7 +85,7 @@
   <p class="roadmap-item"><span class="label">Deferred: shared data catalog.</span> See the decision above.</p>
 
   <figure>
-    <img src="data542-target-architecture.svg?v=20261201" data-zoom alt="Target architecture: all five projects as lanes feeding the shared lake, with live and planned routes and a planned Glue Data Catalog spanning the bucket.">
+    <img src="data542-target-architecture.svg?v=20261207" data-zoom alt="Target architecture: all five projects as lanes feeding the shared lake, with live and planned routes and a planned Glue Data Catalog spanning the bucket.">
     <figcaption>Target architecture: all five projects, with planned routes shown alongside what runs today.</figcaption>
   </figure>
 
