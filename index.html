@@ -120,9 +120,17 @@
              target="_blank" rel="noopener">Explore it in Power BI</a>
         </div>
       </div>
-      <figure class="shot">
-        <img src="assets/img/fx-map-thumb.jpg" alt="World map of exchange-rate volatility by country, November 2008"
-             loading="lazy"/>
+      <figure class="shot shot--video">
+        <video id="fx-intro-home" muted playsinline preload="metadata" poster="forex/fx-explainer.jpg?v=20261207b"
+               aria-label="38-second explainer: how each country's color is set, shown with the Mexican peso, and what the map showed in 2008">
+          <source src="forex/fx-explainer.mp4" type="video/mp4"/>
+        </video>
+        <div class="player-bar">
+          <button type="button" id="fx-intro-home-play">Play</button>
+          <input type="range" id="fx-intro-home-seek" min="0" max="1000" step="1" value="0"
+                 aria-label="Position in the explainer"/>
+          <span id="fx-intro-home-time">0:00 / 0:38</span>
+        </div>
       </figure>
     </div>
   </div>
@@ -241,6 +249,26 @@
   </div>
 </footer>
 
+<script>
+(function () {
+  var v = document.getElementById('fx-intro-home');
+  if (!v) return;
+  var btn = document.getElementById('fx-intro-home-play'), seek = document.getElementById('fx-intro-home-seek'),
+      time = document.getElementById('fx-intro-home-time');
+  function fmt(t) { t = Math.max(0, Math.round(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+  function show() {
+    var d = v.duration || 0;
+    if (d) seek.value = Math.round(1000 * v.currentTime / d);
+    time.textContent = fmt(v.currentTime) + ' / ' + fmt(d);
+    btn.textContent = v.paused ? (v.ended ? 'Replay' : 'Play') : 'Pause';
+  }
+  function toggle() { if (v.paused) v.play(); else v.pause(); }
+  btn.addEventListener('click', toggle);
+  v.addEventListener('click', toggle);
+  seek.addEventListener('input', function () { if (v.duration) v.currentTime = v.duration * seek.value / 1000; });
+  ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'seeked'].forEach(function (e) { v.addEventListener(e, show); });
+})();
+</script>
 <script src="assets/app.js"></script>
 </body>
 </html>
