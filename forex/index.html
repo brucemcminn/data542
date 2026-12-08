@@ -58,7 +58,24 @@
 <section class="band band--5">
   <div class="fx-wrap">
     <p class="fx-back"><a href="../">data542.com</a></p>
-    <h2 style="margin-top:0.8rem">Currency Volatility - Does It Travel?</h2>
+    <h2 style="margin-top:0.8rem">Currency Volatility&nbsp;- Does It Travel?</h2>
+
+    <figure class="fx-player">
+      <video class="fx-video" id="fx-intro" muted playsinline preload="metadata" poster="fx-explainer.jpg"
+             aria-label="38-second explainer: how each country's color is set, shown with the Mexican peso, and what the map showed in 2008">
+        <source src="fx-explainer.mp4" type="video/mp4"/>
+      </video>
+      <div class="fx-player-bar">
+        <button type="button" class="fx-btn" id="fx-intro-play">Play</button>
+        <input type="range" class="fx-seek" id="fx-intro-seek" min="0" max="1000" step="1" value="0"
+               aria-label="Position in the explainer"/>
+        <span class="fx-time" id="fx-intro-time">0:00 / 0:38</span>
+      </div>
+    </figure>
+    <p style="margin-top:0.9rem">The same data is also in a Power BI report, where you can play the map by month or by
+       week and compare every currency in a heatmap.</p>
+    <p style="margin-top:0.6rem"><a class="go" href="https://app.fabric.microsoft.com/view?r=eyJrIjoiOGIyZmVjMWYtYmU2MC00NTRlLWI5ZmMtYTliZjlmZGIzNDU1IiwidCI6ImI1ZDQ3ZjJkLWU5M2UtNDNkOC1hNWVhLTEyZDAyM2RiOGNkYSJ9"
+       target="_blank" rel="noopener">Explore it in Power BI</a></p>
 
     <h3 class="fx-h3">Volatility map</h3>
     <p style="margin-top:0.4rem">Each country is colored by how turbulent its currency was that month compared with
@@ -232,19 +249,24 @@
     document.getElementById('fx-help-close').addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
   }
-  if (!v) return;
   function fmt(t) { t = Math.max(0, Math.round(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
-  function show() {
-    var d = v.duration || 0;
-    if (d) seek.value = Math.round(1000 * v.currentTime / d);
-    time.textContent = fmt(v.currentTime) + ' / ' + fmt(d);
-    btn.textContent = v.paused ? (v.ended ? 'Replay' : 'Play') : 'Pause';
+  function wire(v, btn, seek, time) {
+    if (!v) return;
+    function show() {
+      var d = v.duration || 0;
+      if (d) seek.value = Math.round(1000 * v.currentTime / d);
+      time.textContent = fmt(v.currentTime) + ' / ' + fmt(d);
+      btn.textContent = v.paused ? (v.ended ? 'Replay' : 'Play') : 'Pause';
+    }
+    function toggle() { if (v.paused) v.play(); else v.pause(); }
+    btn.addEventListener('click', toggle);
+    v.addEventListener('click', toggle);
+    seek.addEventListener('input', function () { if (v.duration) v.currentTime = v.duration * seek.value / 1000; });
+    ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'seeked'].forEach(function (e) { v.addEventListener(e, show); });
   }
-  function toggle() { if (v.paused) v.play(); else v.pause(); }
-  btn.addEventListener('click', toggle);
-  v.addEventListener('click', toggle);
-  seek.addEventListener('input', function () { if (v.duration) v.currentTime = v.duration * seek.value / 1000; });
-  ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'seeked'].forEach(function (e) { v.addEventListener(e, show); });
+  wire(v, btn, seek, time);
+  wire(document.getElementById('fx-intro'), document.getElementById('fx-intro-play'),
+       document.getElementById('fx-intro-seek'), document.getElementById('fx-intro-time'));
 })();
 </script>
 <script src="plotly.min.js"></script>

@@ -180,6 +180,7 @@ h1 {
   transition: color 0.2s, border-color 0.2s;
 }
 .go:hover { color: var(--gold); border-color: var(--amber); }
+.go-row { display: flex; flex-wrap: wrap; gap: 0.7rem 1.6rem; }
 
 /* ── ARCHITECTURE DIAGRAM ── */
 .diagram {
