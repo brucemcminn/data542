@@ -1,3 +1,6 @@
 
 # scratch files, never commit
 _to_delete/
+
+# Mac Finder files
+.DS_Store
