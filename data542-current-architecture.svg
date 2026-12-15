@@ -54,10 +54,10 @@
   <!-- ============ S3 BUCKET ============ -->
   <rect x="620" y="120" width="250" height="400" rx="10" fill="#141230" stroke="#2e2660"/>
   <text x="640" y="150" fill="#e8e0f0" font-size="15" font-weight="bold">Amazon S3</text>
-  <text x="640" y="169" fill="#9b92c0" font-size="11" font-family="'Courier New', monospace">tempestdata-data542</text>
+  <text x="640" y="169" fill="#9b92c0" font-size="11" font-family="'Courier New', monospace">data542-lake</text>
 
   <!-- Tempest medallion chips -->
-  <text x="640" y="196" fill="#9b92c0" font-size="11" font-family="'Courier New', monospace">historic_data/</text>
+  <text x="640" y="196" fill="#9b92c0" font-size="11" font-family="'Courier New', monospace">tempest/historic_data/</text>
   <rect x="640" y="204" width="58" height="32" rx="6" fill="#B87333"/>
   <text x="669" y="224" fill="#0e0c20" font-size="11.5" font-weight="bold" text-anchor="middle">raw</text>
   <line x1="700" y1="220" x2="710" y2="220" stroke="#5a4aaa" marker-end="url(#arr)"/>
