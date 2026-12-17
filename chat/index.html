@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!-- Only this site's own files can run here, and the page can only talk to the chat's address. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; connect-src 'self' https://oxnxfifneyi3etobbwxcwjvem40pcpfh.lambda-url.us-west-2.on.aws"/>
+  <title>Ask the Data | data542</title>
+  <meta name="description" content="Ask about the weather, currency, and swing trading data on data542.com in plain English, and see the SQL behind each answer."/>
+  <meta property="og:title" content="Ask the Data | data542"/>
+  <meta property="og:description" content="Ask about weather, currency, and swing trading data in plain English, and see the SQL behind each answer."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://data542.com/chat/"/>
+  <meta property="og:image" content="https://data542.com/assets/img/logo.png"/>
+  <link rel="stylesheet" href="../assets/styles.css"/>
+  <link rel="stylesheet" href="chat.css"/>
+  <link rel="icon" type="image/png" href="../assets/img/logo.png"/>
+</head>
+<body>
+
+<main class="band band--2 chat-band">
+  <div class="chat-wrap">
+
+    <p class="chat-back"><a href="../">data542.com</a></p>
+    <h1 class="chat-title">Ask the data</h1>
+    <p class="chat-lead">Ask about the weather station, currency volatility, or swing trading scans behind this
+      site. Claude, an AI model from Anthropic, looks up the answer in the live data and shows the SQL it ran. It can also draw a flow chart or a sketch.</p>
+
+    <div id="examples" class="chat-examples">
+      <h2 class="chat-label">Try one of these</h2>
+      <button type="button">What was the hottest day at the station each summer?</button>
+      <button type="button">Which currencies were most turbulent in March 2020?</button>
+      <button type="button">Which stocks has the scanner flagged most often?</button>
+      <button type="button">How does the weather data get from the station to Power BI?</button>
+    </div>
+
+    <div id="turns"></div>
+
+    <form id="form" class="chat-form">
+      <label for="question" id="question-label">Your question</label>
+      <textarea id="question" rows="3" maxlength="500" autocomplete="off" aria-describedby="left"></textarea>
+      <div class="chat-formrow">
+        <button type="submit" id="ask" class="chat-ask">Ask</button>
+        <button type="button" id="fresh" class="chat-link" hidden>Start a new conversation</button>
+        <span id="left" class="chat-left"></span>
+      </div>
+    </form>
+    <noscript><p>This page needs JavaScript to send your question.</p></noscript>
+
+    <section class="chat-notes" aria-label="About this chat">
+      <p><strong>This is a small personal project with a small budget.</strong> It answers a limited number of
+        questions each day, can take up to half a minute to reply, and may be turned off at times. Claude can
+        make mistakes, in its drawings too, so check the SQL and data shown below each answer. The swing trading data records what a
+        set of rules found. It is not investment advice.</p>
+      <p><strong>Your questions are stored for 30 days</strong>, along with the SQL and answers, to improve the
+        chat. Anthropic processes them to write the answers. Please don't enter personal information.</p>
+    </section>
+
+  </div>
+</main>
+
+<script src="chat.js"></script>
+</body>
+</html>
