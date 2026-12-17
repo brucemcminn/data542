@@ -9,6 +9,7 @@
   const ENDPOINT = location.hostname === 'localhost' ? '/ask'
     : 'https://oxnxfifneyi3etobbwxcwjvem40pcpfh.lambda-url.us-west-2.on.aws/ask';
   const PLATFORM_DIAGRAM = '../data542-current-architecture.svg?v=20261215';
+  const CONTACT = 'bruce@data542.com';
   const MAX_LENGTH = 500;
   const GIVE_UP_AFTER = 120000;
   const UNREACHABLE = 'The chat is busy or can\'t be reached right now. Please try again in a minute.';
@@ -21,6 +22,7 @@
   let conversation = null;   // set by the server after the first answer
   let busy = false;
   let full = false;          // this conversation has no questions left
+  let outOfQuestions = false;  // for today, as of the latest reply
   let leftNote = '';
 
   function el(tag, className, text) {
@@ -90,6 +92,14 @@
         const error = el('p', 'turn-error', message);
         error.setAttribute('role', 'alert');
         turn.append(error);
+      },
+      limit(message) {
+        // Out of questions for the day, so offer a way to get more.
+        const note = el('p', 'turn-more', message), link = el('a', '', CONTACT);
+        link.href = 'mailto:' + CONTACT + '?subject=' + encodeURIComponent('More questions on data542.com/chat');
+        note.append('Thank you for being so curious! If you\'d like to ask more today, email Bruce, who runs this site, at ',
+          link, '. Extra questions are often possible. A reply may come soon or take a little longer, depending on the day.');
+        turn.append(note);
       }
     };
   }
@@ -195,6 +205,7 @@
         if (!problem || !problem.message) return UNREACHABLE;
         if (problem.code === 'conversation_gone') conversation = null;
         if (problem.code === 'conversation_full') full = true;
+        if (problem.code === 'visitor_limit') outOfQuestions = true;
         return withReset(problem);
       }
       answering = true;
@@ -209,6 +220,7 @@
           conversation = event.conversation_id;
           full = event.questions_left_here === 0;
           const today = event.questions_left_today;
+          outOfQuestions = today === 0;
           leftNote = full && today ? 'This conversation is full. Start a new one to keep asking.'
             : today + (today === 1 ? ' question' : ' questions') + ' left today';
           return null;
@@ -231,6 +243,7 @@
     box.value = '';
     refresh();
     turn.show();
+    outOfQuestions = false;
     const problem = await send(question, turn);
     busy = false;
     if (problem) {
@@ -238,6 +251,9 @@
       if (!box.value) box.value = question;   // ready to try again
     } else {
       turn.finish();
+    }
+    if (outOfQuestions) {
+      turn.limit(problem ? '' : 'That was your last question for today. You can ask again after midnight. ');
     }
     refresh();
     // On a phone, focusing the box would open the keyboard over the answer.

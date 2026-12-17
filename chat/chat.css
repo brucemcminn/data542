@@ -56,6 +56,7 @@
 .turn-answer:empty { display: none; }
 .turn-error { margin-top: 0.8rem; padding-left: 0.9rem; border-left: 2px solid var(--coral); color: var(--text); }
 
+.turn-more { margin-top: 1rem; padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); }
 .turn-data { margin-top: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
 .turn-data summary {
   padding: 0.6rem 0.95rem;
