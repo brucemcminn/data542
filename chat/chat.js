@@ -157,7 +157,9 @@
 
   function withReset(problem) {
     if (!problem.resets_at) return problem.message;
-    const time = new Date(problem.resets_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const reset = new Date(problem.resets_at);
+    const time = reset.getHours() + reset.getMinutes() === 0 ? 'midnight'
+      : reset.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     return problem.message + ' You can ask again after ' + time + ', your time.';
   }
 
@@ -177,7 +179,8 @@
 
   // Returns null when the answer is complete, or a message that explains what went wrong.
   async function send(question, turn) {
-    const body = { question };
+    // The daily question limit starts over at midnight where the visitor is.
+    const body = { question, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone };
     if (conversation) body.conversation_id = conversation;
     const abort = new AbortController();
     const timeout = setTimeout(() => abort.abort(), GIVE_UP_AFTER);
