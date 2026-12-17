@@ -19,6 +19,17 @@
   RewriteRule ^ https://data542.com/factgarden/play/ [R=302,L]
 </IfModule>
 
+# ── always use https ─────────────────────────────────────────
+# The chat page only works over https. cPanel has no Force HTTPS switch
+# for this domain, so it is done here. .well-known stays reachable over
+# http so AutoSSL can renew the certificate.
+<IfModule mod_rewrite.c>
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP_HOST} ^(www\.)?data542\.com$ [NC]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
 # ── cache policy ──────────────────────────────────────────────
 # HTML/CSS/JS revalidate on every request (cheap: a 304 when unchanged),
 # so edits appear immediately. Images cache for a week.
