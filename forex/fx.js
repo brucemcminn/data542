@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
 
-  var BASE = 'https://d3cvgm8x8vl6fr.cloudfront.net/fx/';
+  var BASE = 'https://data.data542.com/fx/';
   /* all: each currency against all the others (euro leg removed). eur: each currency against the euro. */
   var FILES = {
     all: { D: 'fx_relvol_daily.csv', W: 'fx_relvol_weekly.csv', M: 'fx_relvol_monthly.csv', Y: 'fx_relvol_yearly.csv' },
